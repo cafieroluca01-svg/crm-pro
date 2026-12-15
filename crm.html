@@ -5649,10 +5649,8 @@ const CT_INFO_V1=(()=>{
 })();
 // una tantum: compila Fornitore/Master dei contratti noti (solo dove vuoti)
 function applyInfoV1(){
-  if(localStorage.getItem('crm_ct_info_v2')) return false;
   let ch=false;
-  contrattiDisp.forEach(c=>{ const i=CT_INFO_V1[c.nome]; if(i&&!c.fornitore&&!c.master){ c.fornitore=i[0]; c.master=i[1]; ch=true; } });
-  try{ localStorage.setItem('crm_ct_info_v2','1'); }catch(e){}
+  contrattiDisp.forEach(c=>{ const i=CT_INFO_V1[c.nome]; if(i&&c.fornitore==null&&c.master==null){ c.fornitore=i[0]; c.master=i[1]; ch=true; } });
   return ch;
 }
 // contratti predefiniti aggiunti una sola volta (anche se già esistono altri contratti)
@@ -5708,6 +5706,7 @@ let _ctOpen=null;
 function ctIsOpen(id){ if(_ctOpen===null) return contrattiDisp.length<=4; return _ctOpen.has(id); }
 function ctToggle(id){ if(_ctOpen===null) _ctOpen=new Set(contrattiDisp.length<=4?contrattiDisp.map(c=>c.id):[]); _ctOpen.has(id)?_ctOpen.delete(id):_ctOpen.add(id); renderContratti(); }
 function ctToggleAll(on){ _ctOpen=new Set(on?contrattiDisp.map(c=>c.id):[]); renderContratti(); }
+function _ctInfo(ct){ const i=CT_INFO_V1[ct.nome]; return (i&&ct.fornitore==null&&ct.master==null)?Object.assign({},ct,{fornitore:i[0],master:i[1]}):ct; }
 function renderContratti(){
   const el=document.getElementById('contratti-list'); if(!el) return;
   const edit=ctCanEdit();
@@ -5716,7 +5715,7 @@ function renderContratti(){
   const list=contrattiDisp.filter(ct=>!q||(ct.nome||'').toLowerCase().includes(q)||(ct.alias||[]).some(a=>a.toLowerCase().includes(q)));
   if(!list.length){ el.innerHTML='<div class="empty-state"><div class="icon">📋</div><p>Nessun contratto trovato</p></div>'; return; }
   const _wc=clients.filter(c=>(c.contratti||[]).length).length;
-  const _warn=(clients.length&&_wc===0)||!clients.length?`<div style="background:rgba(245,158,11,.12);border:1px solid var(--yellow);border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:13px;">⚠️ In questo CRM i clienti caricati sono <b>${clients.length}</b> e quelli con contratti associati sono <b>${_wc}</b>: per questo i conteggi sono 0. Probabilmente non è stata ancora caricata la lista del 15/12 (vai in Clienti → <b>↻ Carica lista 15/12</b>, da Amministratore).</div>`:`<div style="font-size:12px;color:var(--text3);margin-bottom:8px;">Clienti caricati: ${clients.length} · con contratti: ${_wc}</div>`;
+  const _warn=(clients.length&&_wc===0)||!clients.length?`<div style="background:rgba(245,158,11,.12);border:1px solid var(--yellow);border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:13px;">⚠️ In questo CRM i clienti caricati sono <b>${clients.length}</b> e quelli con contratti associati sono <b>${_wc}</b>: per questo i conteggi sono 0. Probabilmente non è stata ancora caricata la lista del 15/12 (vai in Clienti → <b>↻ Carica lista 15/12</b>, da Amministratore).</div>`:`<div style="font-size:12px;color:var(--text3);margin-bottom:8px;">Clienti caricati: ${clients.length} · con contratti: ${_wc} · versione contratti 22</div>`;
   el.innerHTML=_warn+list.map(ct=>{
     const cc=ctClientCount(ct); const open=ctIsOpen(ct.id);
     return `<div class="ck-card">
@@ -5724,7 +5723,7 @@ function renderContratti(){
         <div>
           <div style="font-size:18px;font-weight:800;cursor:pointer;" onclick="ctToggle('${escA(ct.id)}')">${open?'▾':'▸'} ${esc(ct.nome)}</div>
           ${cc?`<div style="font-size:12.5px;color:var(--text2);margin-top:3px;">👥 <b>${cc.tot}</b> clienti con questo contratto (<span style="color:var(--green);">${cc.att} attivi</span>)</div>`:'<div style="font-size:12px;color:var(--text3);margin-top:3px;">Nessun nome collegato ai clienti — usa “Associa ai clienti”</div>'}
-          ${(ct.fornitore||ct.master)?`<div style="margin-top:8px;display:inline-block;background:rgba(99,102,241,.10);border:1px solid var(--border);border-radius:8px;padding:7px 11px;font-size:12.5px;line-height:1.6;">${ct.fornitore?`<div><span style="color:var(--text3);">Fornitore:</span> <b>${esc(ct.fornitore)}</b></div>`:''}${ct.master?`<div><span style="color:var(--text3);">Master:</span> ${/^https?:\/\//i.test(ct.master)?`<a href="${escA(ct.master)}" target="_blank" rel="noopener" style="color:var(--accent);">${esc(ct.master)}</a>`:`<b>${esc(ct.master)}</b>`}</div>`:''}</div>`:''}
+          ${(ct=_ctInfo(ct),(ct.fornitore||ct.master))?`<div style="margin-top:8px;display:inline-block;background:rgba(99,102,241,.10);border:1px solid var(--border);border-radius:8px;padding:7px 11px;font-size:12.5px;line-height:1.6;">${ct.fornitore?`<div><span style="color:var(--text3);">Fornitore:</span> <b>${esc(ct.fornitore)}</b></div>`:''}${ct.master?`<div><span style="color:var(--text3);">Master:</span> ${/^https?:\/\//i.test(ct.master)?`<a href="${escA(ct.master)}" target="_blank" rel="noopener" style="color:var(--accent);">${esc(ct.master)}</a>`:`<b>${esc(ct.master)}</b>`}</div>`:''}</div>`:''}
           ${(ct.alias&&ct.alias.length)?`<div style="font-size:11.5px;color:var(--text3);margin-top:3px;">🔗 ${esc(ct.alias.join(' · '))}</div>`:''}
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -5826,7 +5825,7 @@ function openEditContratto(id){
   const ct=contrattiDisp.find(x=>x.id===id); if(!ct) return;
   document.getElementById('ct-edit-title').textContent='Modifica Contratto';
   document.getElementById('ct-id').value=ct.id; document.getElementById('ct-nome').value=ct.nome||'';
-  document.getElementById('ct-alias').value=(ct.alias||[]).join(', '); document.getElementById('ct-note').value=ct.note||''; document.getElementById('ct-fornitore').value=ct.fornitore||''; document.getElementById('ct-master').value=ct.master||'';
+  document.getElementById('ct-alias').value=(ct.alias||[]).join(', '); document.getElementById('ct-note').value=ct.note||''; { const ci=_ctInfo(ct); document.getElementById('ct-fornitore').value=ci.fornitore||''; document.getElementById('ct-master').value=ci.master||''; }
   _ctBlocks=(ct.blocchi||[]).map(b=>({titolo:b.titolo,header:!!b.header,text:ctText(b.righe)}));
   ctRenderBlocksEditor(); openModal('modal-contratto-edit');
 }
