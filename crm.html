@@ -1879,6 +1879,11 @@ async function cloudPush() {
   setSyncStatus('saving');
   try {
     const ref = window._fbDoc(window._fbDb, 'crm', 'data');
+    try{
+      const _sz=[contacts,workItems,users,clients,fatturati,glsMargins,pdbMargins,brtMargins,glsPremiumMargins,glsRitiroMargins].reduce((t,v)=>t+JSON.stringify(v).length,0);
+      window._cloudBytes=_sz;
+      if(_sz>950000 && !window._sizeWarned){ window._sizeWarned=true; alert('Attenzione: i dati del CRM ('+Math.round(_sz/1024)+' KB) stanno raggiungendo il limite di 1 MB del cloud. Il salvataggio potrebbe fallire: avvisa lo sviluppatore.'); }
+    }catch(e){}
     await window._fbSetDoc(ref, {
       contacts:        JSON.stringify(contacts),
       workItems:       JSON.stringify(workItems),
@@ -1895,7 +1900,7 @@ async function cloudPush() {
     setSyncStatus('ok', 'Salvato ' + new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}));
   } catch(e) {
     console.error('cloudPush error:', e);
-    setSyncStatus('error','Errore salvataggio');
+    setSyncStatus('error','Errore salvataggio'+(window._cloudBytes?' ('+Math.round(window._cloudBytes/1024)+' KB)':''));
   }
 }
 
@@ -2246,11 +2251,12 @@ function gestBlockHTML(c){
 
 // ── import nuova lista clienti ──
 function mapImportRow(o){
-  return { id:genId(), imp:'v1', ragione:o.r, titolare:'', piva:o.p, pec:'', codice_univoco:'', responsabile:'',
-    indirizzo_fiscale:o.i, indirizzo_operativo:'', email1:o.e, email2:'', telefono:o.t, cellulare:'', note:'',
-    agente:'', agenteProvv:'', dataAcq:'', valore:'', noteAcq:'',
+  // record compatto: i campi vuoti non vengono salvati (il documento cloud ha un limite di 1 MB)
+  const x={ id:genId(), imp:'v1', ragione:o.r, piva:o.p, indirizzo_fiscale:o.i, email1:o.e, telefono:o.t,
     gestionale:o.g, attivo:o.a, contratti:(o.c||[]).slice(), tipoPagamento:o.tc, provincia:o.pv,
-    spedizioni:o.s, ultimaSped:o.u, noteVerifica:o.n, storico:[] };
+    spedizioni:o.s, ultimaSped:o.u, noteVerifica:(o.n&&o.n.indexOf('VERIFICARE')>=0)?o.n:'' };
+  Object.keys(x).forEach(k=>{ const v=x[k]; if(v===''||v==null||(Array.isArray(v)&&!v.length)) delete x[k]; });
+  return x;
 }
 function runClientiImport(){
   try{ localStorage.setItem('crm_clients_backup_'+new Date().toISOString().slice(0,10), JSON.stringify(clients)); }catch(e){}
