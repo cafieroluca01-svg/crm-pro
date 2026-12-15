@@ -218,18 +218,10 @@ textarea.form-input{resize:vertical;min-height:72px;}
 .doc-upload-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;background:var(--surface2);border:1px dashed var(--border);border-radius:var(--radius-sm);font-size:12px;color:var(--text2);cursor:pointer;transition:all .15s;width:100%;justify-content:center;}
 .doc-upload-btn:hover{border-color:var(--accent);color:var(--accent);}
 .doc-file-list{margin-top:7px;display:flex;flex-direction:column;gap:4px;}
-.doc-file-item{display:flex;align-items:center;justify-content:space-between;padding:4px 7px;background:var(--surface);border-radius:5px;font-size:11px;gap:4px;}
-.doc-file-name{color:var(--text);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
-.doc-file-btn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);cursor:pointer;font-size:13px;padding:3px 6px;border-radius:4px;flex-shrink:0;color:#fff;}
-.doc-file-btn:hover{background:rgba(255,255,255,.25);border-color:rgba(255,255,255,.35);}
-.photo-gallery{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;}
-.sped-th-sort{cursor:pointer;user-select:none;white-space:nowrap;}
-.sped-th-sort:hover{color:var(--accent)!important;}
-.photo-thumb{position:relative;width:90px;height:90px;border-radius:8px;overflow:hidden;cursor:pointer;border:2px solid var(--border);background:var(--surface);flex-shrink:0;transition:border-color .15s;}
-.photo-thumb:hover{border-color:var(--accent);}
-.photo-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
-.photo-delete-btn{position:absolute;top:3px;right:3px;background:rgba(0,0,0,.65);color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .15s;}
-.photo-thumb:hover .photo-delete-btn{opacity:1;}
+.doc-file-item{display:flex;align-items:center;justify-content:space-between;padding:4px 7px;background:var(--surface);border-radius:5px;font-size:11px;}
+.doc-file-name{color:var(--text);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:5px;}
+.doc-file-btn{background:none;border:none;cursor:pointer;font-size:13px;padding:2px;border-radius:4px;}
+.doc-file-btn:hover{background:var(--border);}
 
 /* ── NOTIFICATIONS ───────────────────────────── */
 .notif-container{position:fixed;bottom:22px;right:22px;z-index:9999;display:flex;flex-direction:column;gap:9px;}
@@ -572,7 +564,6 @@ textarea.form-input{resize:vertical;min-height:72px;}
   <div class="mobile-more-item" id="mnav-pannello-more" onclick="showSection('pannello');closeMobileMore()" style="display:none;">⚙️ <span>Pannello di Controllo</span></div>
   <div class="mobile-more-item" onclick="showSection('farming');closeMobileMore()">🌱 <span>Farming</span></div>
   <div class="mobile-more-item" onclick="showSection('contratti');closeMobileMore()">📋 <span>Contratti</span></div>
-  <div class="mobile-more-item" onclick="showSection('spedizioni');closeMobileMore()">📦 <span>Spedisci.Online</span></div>
   <div class="mobile-more-item" onclick="showSection('profilo');closeMobileMore()">👤 <span>Il mio Profilo</span></div>
   <div class="mobile-more-item" onclick="doLogout();closeMobileMore()" style="color:var(--red);">⏻ <span>Esci</span></div>
 </div>
@@ -633,7 +624,6 @@ textarea.form-input{resize:vertical;min-height:72px;}
     <div class="nav-item" onclick="showSection('calcoli')"><span class="nav-icon">🧮</span><span class="nav-label">Calcoli</span></div>
     <div class="nav-item" onclick="showSection('farming')"><span class="nav-icon">🌱</span><span class="nav-label">Farming</span></div>
     <div class="nav-item" onclick="showSection('contratti')"><span class="nav-icon">📋</span><span class="nav-label">Contratti</span></div>
-    <div class="nav-item" onclick="showSection('spedizioni')"><span class="nav-icon">📦</span><span class="nav-label">Spedisci.Online</span></div>
     <div class="nav-item" id="nav-pannello" onclick="showSection('pannello')" style="display:none;"><span class="nav-icon">⚙️</span><span class="nav-label">Pannello di Controllo</span></div>
     <div class="sidebar-footer">
       <div id="sync-indicator" class="sync-indicator"><span class="sync-dot ok" id="sync-dot"></span><span id="sync-label" style="color:var(--text3);font-size:11px;">Connesso</span></div>
@@ -1283,87 +1273,6 @@ textarea.form-input{resize:vertical;min-height:72px;}
         </div>
       </div>
 
-      <!-- ══ SPEDISCI.ONLINE ══════════════════════════════════ -->
-      <div class="section" id="section-spedizioni">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px;">
-          <h2 style="font-size:17px;font-weight:700;">📦 Spedisci.Online — Analisi Spedizioni</h2>
-          <label class="btn btn-primary btn-sm" for="spedizioni-upload" style="cursor:pointer;">📥 Importa PDF Report</label>
-          <input type="file" id="spedizioni-upload" style="display:none" multiple accept=".pdf" onchange="importSpedizioniPDF(this)">
-        </div>
-
-        <!-- KPI bar -->
-        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px;" id="sped-kpi-bar">
-          <div class="calcoli-kpi"><div class="calcoli-kpi-val" id="sped-kpi-mesi" style="color:var(--accent)">—</div><div class="calcoli-kpi-label">Mesi importati</div></div>
-          <div class="calcoli-kpi"><div class="calcoli-kpi-val" id="sped-kpi-clienti" style="color:var(--green)">—</div><div class="calcoli-kpi-label">Clienti unici</div></div>
-          <div class="calcoli-kpi"><div class="calcoli-kpi-val" id="sped-kpi-spedizioni" style="color:var(--orange)">—</div><div class="calcoli-kpi-label">Spedizioni ultimo mese</div></div>
-          <div class="calcoli-kpi"><div class="calcoli-kpi-val" id="sped-kpi-fatturato" style="color:var(--yellow)">—</div><div class="calcoli-kpi-label">Fatturato ultimo mese</div></div>
-        </div>
-
-        <div id="sped-empty" style="text-align:center;padding:60px 20px;color:var(--text2);">
-          <div style="font-size:48px;margin-bottom:16px;">📦</div>
-          <div style="font-size:15px;font-weight:600;margin-bottom:8px;">Nessun dato importato</div>
-          <div style="font-size:13px;">Clicca <b>Importa PDF Report</b> per caricare i report mensili da spedisci.online</div>
-        </div>
-
-        <div id="sped-dashboard" style="display:none;">
-          <!-- Mese selector -->
-          <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap;">
-            <span style="font-size:13px;color:var(--text2);">Confronta:</span>
-            <select class="form-input" id="sped-mese-a" style="width:160px;font-size:12px;" onchange="renderSpedizioni()"></select>
-            <span style="font-size:13px;color:var(--text2);">vs</span>
-            <select class="form-input" id="sped-mese-b" style="width:160px;font-size:12px;" onchange="renderSpedizioni()"></select>
-            <input class="form-input" type="text" id="sped-search" placeholder="🔍 Cerca cliente…" style="width:200px;font-size:12px;" oninput="renderSpedizioni()">
-            <button class="btn btn-danger btn-sm" onclick="clearSpedizioniData()">🗑 Cancella dati</button>
-          </div>
-
-          <!-- Trend cards -->
-          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:22px;">
-            <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;">
-              <div style="font-size:12px;font-weight:700;color:var(--green);margin-bottom:10px;">📈 IN CRESCITA</div>
-              <div id="sped-crescita" style="font-size:12px;"></div>
-            </div>
-            <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;">
-              <div style="font-size:12px;font-weight:700;color:var(--red);margin-bottom:10px;">📉 IN CALO</div>
-              <div id="sped-calo" style="font-size:12px;"></div>
-            </div>
-            <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;">
-              <div style="font-size:12px;font-weight:700;color:var(--orange);margin-bottom:10px;">🚨 NON SPEDISCONO PIÙ</div>
-              <div id="sped-fermi" style="font-size:12px;"></div>
-            </div>
-          </div>
-
-          <!-- Chart fatturato mese per mese -->
-          <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:22px;">
-            <div style="font-size:13px;font-weight:700;margin-bottom:14px;">📊 Fatturato mensile (€ netto)</div>
-            <canvas id="sped-chart-mesi" height="80"></canvas>
-          </div>
-
-          <!-- Tabella clienti -->
-          <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;">
-            <div style="font-size:13px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;">
-              <span>👥 Dettaglio Clienti <span id="sped-count" style="font-size:11px;color:var(--text2);font-weight:400;"></span></span>
-              <button class="btn btn-secondary btn-sm" onclick="exportSpedizioniPDF()">📄 Esporta PDF</button>
-            </div>
-            <div style="overflow-x:auto;">
-              <table style="width:100%;border-collapse:collapse;font-size:12px;" id="sped-table">
-                <thead>
-                  <tr style="border-bottom:1px solid var(--border);color:var(--text2);text-align:left;">
-                    <th style="padding:6px 8px;cursor:pointer;user-select:none;" onclick="spedSort('nome')"><span id="sped-th-nome">Cliente</span></th>
-                    <th style="padding:6px 8px;text-align:right;cursor:pointer;user-select:none;" onclick="spedSort('spA')" id="sped-th-spA">Sped. A</th>
-                    <th style="padding:6px 8px;text-align:right;cursor:pointer;user-select:none;" onclick="spedSort('prA')" id="sped-th-prA">Fatturato A</th>
-                    <th style="padding:6px 8px;text-align:right;cursor:pointer;user-select:none;" onclick="spedSort('spB')" id="sped-th-spB">Sped. B</th>
-                    <th style="padding:6px 8px;text-align:right;cursor:pointer;user-select:none;" onclick="spedSort('prB')" id="sped-th-prB">Fatturato B</th>
-                    <th style="padding:6px 8px;text-align:right;cursor:pointer;user-select:none;" onclick="spedSort('delta')" id="sped-th-delta">Δ Fatturato</th>
-                    <th style="padding:6px 8px;text-align:right;cursor:pointer;user-select:none;" onclick="spedSort('pct')" id="sped-th-pct">Δ %</th>
-                  </tr>
-                </thead>
-                <tbody id="sped-table-body"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
-
     </div>
   </main>
 </div>
@@ -1435,9 +1344,11 @@ textarea.form-input{resize:vertical;min-height:72px;}
       <div class="modal-tabs">
         <div class="modal-tab active" onclick="switchTab('cdtab-info',this)">📋 Informazioni</div>
         <div class="modal-tab" onclick="switchTab('cdtab-docs',this)">📁 Documenti</div>
+        <div class="modal-tab" onclick="switchTab('cdtab-storico',this)">🕓 Storicità Interventi</div>
       </div>
       <div class="tab-pane active" id="cdtab-info"><div id="client-detail-body"></div></div>
       <div class="tab-pane" id="cdtab-docs"><div id="client-detail-docs"></div></div>
+      <div class="tab-pane" id="cdtab-storico"><div id="client-detail-storico"></div></div>
     </div>
     <div class="modal-footer">
       <button class="btn btn-danger btn-sm" onclick="deleteClientFromDetail()">🗑 Rimuovi da Clienti</button>
@@ -1614,15 +1525,19 @@ textarea.form-input{resize:vertical;min-height:72px;}
 <div class="modal-overlay" id="modal-work-edit">
   <div class="modal modal-sm">
     <div class="modal-header">
-      <span class="modal-title" id="work-edit-title">Dettagli Lavorazione</span>
+      <span class="modal-title" id="work-edit-title">Aggiungi nota</span>
       <button class="modal-close" onclick="closeModal('modal-work-edit')">×</button>
     </div>
     <div class="modal-body">
       <input type="hidden" id="we-wid">
       <div id="we-context-fields"></div>
       <div class="form-group" style="margin-top:10px;">
-        <label class="form-label">Note di Lavorazione</label>
+        <label class="form-label">Nuova nota <span style="font-weight:400;color:var(--text3);">(data e ora aggiunte automaticamente)</span></label>
         <textarea class="form-input" id="we-note" placeholder="Annotazioni, dettagli…"></textarea>
+      </div>
+      <div style="margin-top:14px;">
+        <div class="detail-field-label" style="margin-bottom:6px;">Storico interventi</div>
+        <div id="we-history" style="max-height:240px;overflow-y:auto;"></div>
       </div>
     </div>
     <div class="modal-footer">
@@ -1818,10 +1733,12 @@ function lsSave() {
   localStorage.setItem('crm_users',     JSON.stringify(users));
   localStorage.setItem('crm_clients',   JSON.stringify(clients));
   try { localStorage.setItem('crm_fatturati', JSON.stringify(fatturati)); } catch(e){}
-  try { localStorage.setItem('crm_docs', JSON.stringify(documents)); } catch(e) {
-    alert('Spazio di archiviazione esaurito. Elimina alcuni documenti.'); return;
-  }
-  _cacheMarginiLS(); // aggiorna cache localStorage dei margini
+  try { localStorage.setItem('crm_docs', JSON.stringify(documents)); } catch(e) {}
+  localStorage.setItem('crm_gls_margins',         JSON.stringify(glsMargins));
+  localStorage.setItem('crm_pdb_margins',         JSON.stringify(pdbMargins));
+  localStorage.setItem('crm_brt_margins',         JSON.stringify(brtMargins));
+  localStorage.setItem('crm_glspremium_margins',  JSON.stringify(glsPremiumMargins));
+  localStorage.setItem('crm_glsritiro_margins',   JSON.stringify(glsRitiroMargins));
 }
 
 // Debounced save: writes to localStorage immediately, queues cloud sync
@@ -1832,58 +1749,10 @@ function save() {
   setSyncStatus('saving');
 }
 function saveDocs() {
-  try {
-    const lite = {};
-    for (const cid in documents) {
-      lite[cid] = {};
-      for (const type in documents[cid]) {
-        lite[cid][type] = (documents[cid][type] || []).map(f => {
-          if (f.path) return { name: f.name, url: f.url, path: f.path, type: f.type, uploadedAt: f.uploadedAt };
-          return f;
-        });
-      }
-    }
-    localStorage.setItem('crm_docs', JSON.stringify(lite));
-  } catch(e) { console.warn('saveDocs localStorage error:', e); }
+  try { localStorage.setItem('crm_docs', JSON.stringify(documents)); } catch(e) {
+    alert('Spazio di archiviazione esaurito. Elimina alcuni documenti.'); return;
+  }
   save();
-}
-async function saveDocsMeta(cid) {
-  if (!FB_SYNC_ENABLED || !window._fbDb) return;
-  try {
-    const d = documents[cid] || {};
-    const meta = {};
-    for (const type in d) {
-      meta[type] = (d[type] || []).map(f => {
-        if (f.url) return { name: f.name, url: f.url, publicId: f.publicId || '', type: f.type, uploadedAt: f.uploadedAt || Date.now() };
-        return { name: f.name, type: f.type, legacy: true };
-      });
-    }
-    meta._ts = Date.now();
-    const docRef = window._fbDoc(window._fbDb, 'docs', cid);
-    await window._fbSetDoc(docRef, meta);
-  } catch(e) { console.error('saveDocsMeta error:', e); }
-}
-async function loadDocsFromFirebase(cid) {
-  if (!FB_SYNC_ENABLED || !window._fbDb) return;
-  try {
-    const { getDoc } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
-    const docRef = window._fbDoc(window._fbDb, 'docs', cid);
-    const snap = await getDoc(docRef);
-    if (!snap.exists()) return;
-    const data = snap.data();
-    if (!documents[cid]) documents[cid] = { contratto:[], visura:[], altri:[], fatture:[], analisi:[], foto:[] };
-    const local = documents[cid];
-    for (const type of ['contratto','visura','altri','fatture','analisi','foto']) {
-      if (!data[type]) continue;
-      const cloudFiles = data[type].filter(f => f.url);
-      const localLegacy = (local[type] || []).filter(f => !f.url && f.data);
-      const merged = [...localLegacy];
-      for (const cf of cloudFiles) {
-        if (!merged.find(x => x.url === cf.url)) merged.push(cf);
-      }
-      local[type] = merged;
-    }
-  } catch(e) { console.error('loadDocsFromFirebase error:', e); }
 }
 
 // ── JSONBin cloud ──────────────────────────────────────────
@@ -1899,9 +1768,11 @@ function setSyncStatus(state, label) {
 async function initFirebase(config) {
   try {
     setSyncStatus('saving','Connessione Firebase…');
+    // Dynamic import of Firebase modular SDK v10
     const { initializeApp, getApps } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
     const { getFirestore, doc, setDoc, onSnapshot, collection, getDocs } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
 
+    // Avoid re-init
     const existingApp = getApps().find(a => a.name === 'crm-pro');
     window._fbApp = existingApp || initializeApp(config, 'crm-pro');
     window._fbDb  = getFirestore(window._fbApp);
@@ -1933,6 +1804,11 @@ async function cloudPush() {
       users:           JSON.stringify(users),
       clients:         JSON.stringify(clients),
       fatturati:       JSON.stringify(fatturati),
+      glsMargins:      JSON.stringify(glsMargins),
+      pdbMargins:      JSON.stringify(pdbMargins),
+      brtMargins:      JSON.stringify(brtMargins),
+      glsPremiumMargins: JSON.stringify(glsPremiumMargins),
+      glsRitiroMargins:  JSON.stringify(glsRitiroMargins),
       _ts:             Date.now()
     });
     setSyncStatus('ok', 'Salvato ' + new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}));
@@ -1958,17 +1834,11 @@ async function cloudPull() {
     if(d.users)     users     = JSON.parse(d.users);
     if(d.clients)   clients   = JSON.parse(d.clients);
     if(d.fatturati) fatturati = JSON.parse(d.fatturati);
-    // ── Migrazione one-time: se i margini erano ancora in crm/data, migrali ──
-    // Dopo la migrazione risiedono solo in settings/contratti_margini
-    if (d.glsMargins || d.pdbMargins || d.brtMargins || d.glsPremiumMargins || d.glsRitiroMargins) {
-      if(d.glsMargins)        glsMargins        = JSON.parse(d.glsMargins);
-      if(d.pdbMargins)        pdbMargins        = JSON.parse(d.pdbMargins);
-      if(d.brtMargins)        brtMargins        = JSON.parse(d.brtMargins);
-      if(d.glsPremiumMargins) glsPremiumMargins = JSON.parse(d.glsPremiumMargins);
-      if(d.glsRitiroMargins)  glsRitiroMargins  = JSON.parse(d.glsRitiroMargins);
-      console.log('[Margini] Migrazione da crm/data → settings/contratti_margini');
-      await saveMarginiToFirebase(); // scrive nella nuova location
-    }
+    if(d.glsMargins)       glsMargins       = JSON.parse(d.glsMargins);
+    if(d.pdbMargins)       pdbMargins       = JSON.parse(d.pdbMargins);
+    if(d.brtMargins)       brtMargins       = JSON.parse(d.brtMargins);
+    if(d.glsPremiumMargins) glsPremiumMargins = JSON.parse(d.glsPremiumMargins);
+    if(d.glsRitiroMargins)  glsRitiroMargins  = JSON.parse(d.glsRitiroMargins);
     lsSave();
     setSyncStatus('ok','Sincronizzato ' + new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}));
     return true;
@@ -1986,7 +1856,6 @@ function startRealtimeSync() {
   window._fbUnsubs.forEach(u => u());
   window._fbUnsubs = [];
   try {
-    // ── Listener 1: crm/data (contacts, work, clients…) ──
     const ref = window._fbDoc(window._fbDb, 'crm', 'data');
     const unsub = window._fbOnSnapshot(ref, (snap) => {
       if (!snap.exists()) return;
@@ -1998,6 +1867,11 @@ function startRealtimeSync() {
       if(d.users)     users     = JSON.parse(d.users);
       if(d.clients)   clients   = JSON.parse(d.clients);
       if(d.fatturati) fatturati = JSON.parse(d.fatturati);
+      if(d.glsMargins)        glsMargins        = JSON.parse(d.glsMargins);
+      if(d.pdbMargins)        pdbMargins        = JSON.parse(d.pdbMargins);
+      if(d.brtMargins)        brtMargins        = JSON.parse(d.brtMargins);
+      if(d.glsPremiumMargins) glsPremiumMargins = JSON.parse(d.glsPremiumMargins);
+      if(d.glsRitiroMargins)  glsRitiroMargins  = JSON.parse(d.glsRitiroMargins);
       lsSave();
       setSyncStatus('ok', '🔄 Aggiornato ' + new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}));
       // Refresh current visible section
@@ -2012,26 +1886,6 @@ function startRealtimeSync() {
       }
     });
     window._fbUnsubs.push(unsub);
-
-    // ── Listener 2: settings/contratti_margini (margini condivisi) ──
-    const refMargini = window._fbDoc(window._fbDb, 'settings', 'contratti_margini');
-    const unsubMargini = window._fbOnSnapshot(refMargini, (snap) => {
-      if (!snap.exists()) return;
-      const d = snap.data();
-      // Ignora aggiornamenti propri recenti (< 2s)
-      if (d._ts && Math.abs(d._ts - Date.now()) < 2000) return;
-      if (d.gls)        glsMargins        = d.gls;
-      if (d.pdb)        pdbMargins        = d.pdb;
-      if (d.brt)        brtMargins        = d.brt;
-      if (d.glsPremium) glsPremiumMargins = d.glsPremium;
-      if (d.glsRitiro)  glsRitiroMargins  = d.glsRitiro;
-      _cacheMarginiLS();
-      setSyncStatus('ok', '🔄 Margini aggiornati ' + new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}));
-      // Se la sezione contratti è aperta, aggiorna le tabelle
-      const active = document.querySelector('.section.active');
-      if (active && active.id.replace('section-','') === 'contratti') renderContratti();
-    });
-    window._fbUnsubs.push(unsubMargini);
   } catch(e) {
     console.error('Realtime listener error:', e);
   }
@@ -2237,7 +2091,7 @@ function showSection(name) {
   document.querySelectorAll('.nav-item').forEach(n=>{
     if(n.getAttribute('onclick')===`showSection('${name}')`) n.classList.add('active');
   });
-  const titles = {contacts:'Contatti',work:'Lavoro in Corso',team:'Gestione Team',stats:'Statistiche',clienti:'Clienti',calcoli:'Calcoli',farming:'🌱 Farming',contratti:'📋 Contratti Disponibili',profilo:'Il Mio Profilo',pannello:'Pannello di Controllo',spedizioni:'📦 Spedisci.Online'};
+  const titles = {contacts:'Contatti',work:'Lavoro in Corso',team:'Gestione Team',stats:'Statistiche',clienti:'Clienti',calcoli:'Calcoli',farming:'🌱 Farming',contratti:'📋 Contratti Disponibili',profilo:'Il Mio Profilo',pannello:'Pannello di Controllo'};
   document.getElementById('page-title').textContent = titles[name]||'';
   const btn = document.getElementById('topbar-action');
   const expBtn = document.getElementById('btn-export');
@@ -2257,7 +2111,6 @@ function showSection(name) {
   if(name==='pannello') { renderPannello(); }
   if(name==='contratti') { renderContratti(); }
   if(name==='farming')  { renderFarming(); }
-  if(name==='spedizioni') { renderSpedizioni(); }
   updateMobileNav(name);
 }
 
@@ -2380,10 +2233,7 @@ function editContact(id) {
   document.getElementById('f-ecommerce-altro').style.display = ecVals.includes('Altro')||altroVal?'':'none';
   document.getElementById('f-ecommerce').value = c.ecommerce||'';
   document.getElementById('f-agente').value = c.agente||'';
-  document.getElementById('docs-modal-area').innerHTML = '<p style="color:var(--text2);font-size:13px;">⏳ Caricamento documenti…</p>';
-  loadDocsFromFirebase(id).then(() => {
-    document.getElementById('docs-modal-area').innerHTML = renderDocsArea(id);
-  });
+  document.getElementById('docs-modal-area').innerHTML = renderDocsArea(id);
   const firstTab = document.querySelector('#modal-contact .modal-tab');
   switchTab('tab-anagrafica', firstTab);
   openModal('modal-contact');
@@ -2468,10 +2318,7 @@ function showDetail(id) {
     </div>`;
   }
   document.getElementById('detail-body').innerHTML = html;
-  document.getElementById('detail-docs').innerHTML = '<p style="color:var(--text2);font-size:13px;">⏳ Caricamento documenti…</p>';
-  loadDocsFromFirebase(id).then(() => {
-    document.getElementById('detail-docs').innerHTML = renderDocsArea(id);
-  });
+  document.getElementById('detail-docs').innerHTML = renderDocsArea(id);
   const ft = document.querySelector('#modal-detail .modal-tab');
   switchTab('dtab-info',ft);
   openModal('modal-detail');
@@ -2562,10 +2409,8 @@ function showClientDetail(id) {
   </div>`;
   if(c.note) html += `<hr class="divider"><div><div class="detail-field-label">Note</div><div class="detail-field-val">${c.note}</div></div>`;
   document.getElementById('client-detail-body').innerHTML = html;
-  document.getElementById('client-detail-docs').innerHTML = '<p style="color:var(--text2);font-size:13px;">⏳ Caricamento documenti…</p>';
-  loadDocsFromFirebase(id).then(() => {
-    document.getElementById('client-detail-docs').innerHTML = renderDocsArea(id);
-  });
+  document.getElementById('client-detail-docs').innerHTML = renderDocsArea(id);
+  document.getElementById('client-detail-storico').innerHTML = renderNoteHistory(c.storico||[]);
   switchTab('cdtab-info', document.querySelector('#modal-client-detail .modal-tab'));
   openModal('modal-client-detail');
 }
@@ -2616,10 +2461,7 @@ function openEditClient(id) {
   document.getElementById('ce-data-acq').value = c.dataAcq||'';
   document.getElementById('ce-valore').value = c.valore||'';
   document.getElementById('ce-note-acq').value = c.noteAcq||'';
-  document.getElementById('ce-docs-area').innerHTML = '<p style="color:var(--text2);font-size:13px;">⏳ Caricamento documenti…</p>';
-  loadDocsFromFirebase(id).then(() => {
-    document.getElementById('ce-docs-area').innerHTML = renderDocsArea(id);
-  });
+  document.getElementById('ce-docs-area').innerHTML = renderDocsArea(id);
   switchTab('cetab-ana', document.querySelector('#modal-client-edit .modal-tab'));
   openModal('modal-client-edit');
 }
@@ -2628,7 +2470,8 @@ function saveClientEdit() {
   const ragione = document.getElementById('ce-ragione').value.trim();
   if(!ragione){ alert('Inserire la Ragione Sociale'); return; }
   const id = document.getElementById('ce-id').value || genId();
-  const c = { id, ragione,
+  const prevC = clients.find(x=>x.id===id)||{};
+  const c = { ...prevC, id, ragione,
     titolare: document.getElementById('ce-titolare').value.trim(),
     piva: document.getElementById('ce-piva').value.trim(),
     pec: document.getElementById('ce-pec').value.trim(),
@@ -2681,6 +2524,7 @@ function confirmDuplica() {
     dataAcq: document.getElementById('dup-data-acq').value || new Date().toISOString().slice(0,10),
     noteAcq: document.getElementById('dup-note-acq').value.trim(),
     valore: '',
+    storico: (workItems.find(w=>w.contactId===contactId)?.noteLog||[]).slice(),
   };
   clients.push(newClient);
   save();
@@ -2725,132 +2569,54 @@ function renderDocsArea(contactId) {
   return html;
 }
 function renderPhotoThumb(cid,idx,f){
-  const src = f.url || f.data || '';
   return `<div class="photo-thumb" onclick="viewPhoto('${cid}',${idx})" title="${f.name}">
-    <img src="${src}" alt="${f.name}">
+    <img src="${f.data}" alt="${f.name}">
     <button class="photo-delete-btn" onclick="event.stopPropagation();deleteDoc('${cid}','foto',${idx})" title="Elimina">✕</button>
   </div>`;
 }
 function viewPhoto(cid,idx){
   const f=(documents[cid]||{}).foto?.[idx]; if(!f) return;
-  const src = f.url || f.data || '';
   const overlay=document.createElement('div');
   overlay.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:9999;display:flex;align-items:center;justify-content:center;cursor:zoom-out;';
-  overlay.innerHTML=`<div style="position:relative;max-width:90vw;max-height:90vh;"><img src="${src}" style="max-width:90vw;max-height:85vh;object-fit:contain;border-radius:8px;"><div style="text-align:center;color:#fff;font-size:13px;margin-top:8px;">${f.name}</div></div>`;
+  overlay.innerHTML=`<div style="position:relative;max-width:90vw;max-height:90vh;"><img src="${f.data}" style="max-width:90vw;max-height:85vh;object-fit:contain;border-radius:8px;"><div style="text-align:center;color:#fff;font-size:13px;margin-top:8px;">${f.name}</div></div>`;
   overlay.onclick=()=>overlay.remove();
   document.body.appendChild(overlay);
 }
 function renderDocFile(cid,type,idx,f){
   return `<div class="doc-file-item"><span class="doc-file-name" title="${f.name}">${f.name}</span>
-    <div style="display:flex;gap:3px;flex-shrink:0;">
-      <button class="doc-file-btn" onclick="viewDoc('${cid}','${type}',${idx})" title="Visualizza">👁</button>
+    <div style="display:flex;gap:3px;">
       <button class="doc-file-btn" onclick="downloadDoc('${cid}','${type}',${idx})" title="Scarica">⬇</button>
       <button class="doc-file-btn" onclick="deleteDoc('${cid}','${type}',${idx})" title="Elimina">🗑</button>
     </div></div>`;
 }
-function viewDoc(cid,type,idx){
-  const f=(documents[cid]||{})[type]?.[idx]; if(!f) return;
-  if(f.url){ window.open(f.url,'_blank'); }
-  else if(f.data){ const w=window.open('','_blank'); w.document.write(`<iframe src="${f.data}" style="width:100%;height:100vh;border:none;"></iframe>`); }
-}
-const CLOUDINARY_CLOUD = 'doawc5mm';
-const CLOUDINARY_PRESET = 'crm_pro';
-
-async function uploadToCloudinary(file, onProgress) {
-  const formData = new FormData();
-  formData.append('file', file);
-  formData.append('upload_preset', CLOUDINARY_PRESET);
-  formData.append('folder', 'crm-docs');
-
-  return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    const resourceType = file.type.startsWith('image/') ? 'image' : 'raw';
-    xhr.open('POST', `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD}/${resourceType}/upload`);
-    xhr.upload.onprogress = e => { if (e.lengthComputable && onProgress) onProgress(Math.round(e.loaded / e.total * 100)); };
-    xhr.onload = () => {
-      if (xhr.status === 200) {
-        const res = JSON.parse(xhr.responseText);
-        resolve({ url: res.secure_url, publicId: res.public_id });
-      } else {
-        reject(new Error('Cloudinary error: ' + xhr.status));
+function uploadDoc(cid,type,input){
+  if(!documents[cid]) documents[cid]={contratto:[],visura:[],altri:[],fatture:[],analisi:[],foto:[]};
+  if(!documents[cid][type]) documents[cid][type]=[];
+  const files=Array.from(input.files); let pending=files.length;
+  files.forEach(file=>{
+    const r=new FileReader();
+    r.onload=e=>{
+      documents[cid][type].push({name:file.name,data:e.target.result,type:file.type});
+      if(--pending===0){
+        saveDocs();
+        const el=document.getElementById('doclist-'+type+'-'+cid);
+        if(el){
+          if(type==='foto') el.innerHTML=(documents[cid].foto||[]).map((f,i)=>renderPhotoThumb(cid,i,f)).join('');
+          else el.innerHTML=(documents[cid][type]||[]).map((f,i)=>renderDocFile(cid,type,i,f)).join('');
+        }
+        renderContacts();
       }
     };
-    xhr.onerror = () => reject(new Error('Network error'));
-    xhr.send(formData);
+    r.readAsDataURL(file);
   });
+  input.value='';
 }
-
-async function uploadDoc(cid, type, input) {
-  if (!documents[cid]) documents[cid] = { contratto:[], visura:[], altri:[], fatture:[], analisi:[], foto:[] };
-  if (!documents[cid][type]) documents[cid][type] = [];
-  const files = Array.from(input.files);
-  if (!files.length) return;
-  input.value = '';
-
-  const listEl = document.getElementById('doclist-' + type + '-' + cid);
-  if (listEl) {
-    const prog = document.createElement('div');
-    prog.id = 'upload-progress-' + type + '-' + cid;
-    prog.style.cssText = 'font-size:12px;color:var(--primary);padding:6px 0;';
-    prog.textContent = '⬆ Caricamento in corso…';
-    listEl.prepend(prog);
-  }
-
-  let completed = 0;
-  for (const file of files) {
-    try {
-      const { url, publicId } = await uploadToCloudinary(file, pct => {
-        const el = document.getElementById('upload-progress-' + type + '-' + cid);
-        if (el) el.textContent = `⬆ Caricamento ${completed + 1}/${files.length}: ${pct}%`;
-      });
-      documents[cid][type].push({ name: file.name, url, publicId, type: file.type, uploadedAt: Date.now() });
-    } catch(e) {
-      console.error('Cloudinary upload error, fallback locale:', e);
-      await new Promise(resolve => {
-        const r = new FileReader();
-        r.onload = ev => { documents[cid][type].push({ name: file.name, data: ev.target.result, type: file.type }); resolve(); };
-        r.readAsDataURL(file);
-      });
-    }
-    completed++;
-  }
-
-  const prog = document.getElementById('upload-progress-' + type + '-' + cid);
-  if (prog) prog.remove();
-
-  saveDocs();
-  saveDocsMeta(cid);
-
-  const el = document.getElementById('doclist-' + type + '-' + cid);
-  if (el) {
-    if (type === 'foto') el.innerHTML = (documents[cid].foto || []).map((f, i) => renderPhotoThumb(cid, i, f)).join('');
-    else el.innerHTML = (documents[cid][type] || []).map((f, i) => renderDocFile(cid, type, i, f)).join('');
-  }
-  renderContacts();
-}
-
-function downloadDoc(cid, type, idx) {
-  const f = (documents[cid] || {})[type]?.[idx];
-  if (!f) return;
-  if (f.url) {
-    window.open(f.url, '_blank');
-  } else if (f.data) {
-    const a = document.createElement('a'); a.href = f.data; a.download = f.name; a.click();
-  }
-}
-
-async function deleteDoc(cid, type, idx) {
-  const f = (documents[cid] || {})[type]?.[idx];
-  if (!f) return;
-  if (!confirm(`Eliminare "${f.name}"?`)) return;
-  documents[cid][type].splice(idx, 1);
-  saveDocs();
-  saveDocsMeta(cid);
-  const el = document.getElementById(`doclist-${type}-${cid}`);
-  if (el) {
-    if (type === 'foto') el.innerHTML = (documents[cid].foto || []).map((f, i) => renderPhotoThumb(cid, i, f)).join('');
-    else el.innerHTML = (documents[cid][type] || []).map((f, i) => renderDocFile(cid, type, i, f)).join('');
-  }
+function downloadDoc(cid,type,idx){ const f=(documents[cid]||{})[type]?.[idx]; if(!f) return; const a=document.createElement('a'); a.href=f.data; a.download=f.name; a.click(); }
+function deleteDoc(cid,type,idx){
+  if(!confirm(`Eliminare "${documents[cid][type][idx].name}"?`)) return;
+  documents[cid][type].splice(idx,1); saveDocs();
+  const el=document.getElementById(`doclist-${type}-${cid}`);
+  if(el) el.innerHTML=(documents[cid][type]||[]).map((f,i)=>renderDocFile(cid,type,i,f)).join('');
   renderContacts();
 }
 
@@ -3050,10 +2816,10 @@ function renderCard(w,s){
       ${agentHtml}
       ${phoneHtml}
       ${ctxHtml||remHtml?`<div style="display:flex;flex-wrap:wrap;gap:4px;">${ctxHtml}${remHtml}</div>`:''}
-      ${w.workNote?`<div class="card-note-visible">📝 ${w.workNote.substring(0,120)}${w.workNote.length>120?'…':''}</div>`:''}
+      ${(()=>{const lg=getNoteLog(w); if(!lg.length) return (w.workNote?`<div class="card-note-visible">📝 ${w.workNote.substring(0,120)}${w.workNote.length>120?'…':''}</div>`:''); const l=lg[lg.length-1]; return `<div class="card-note-visible"><b style="font-style:normal;color:var(--accent2);">${fmtNoteTs(l.ts)}</b> — ${esc(l.text).substring(0,120)}${l.text.length>120?'…':''}${lg.length>1?`<div style="font-size:10.5px;opacity:.7;margin-top:2px;">+ ${lg.length-1} interventi precedenti</div>`:''}</div>`;})()}
       ${w.relavMotivo?`<div class="card-note-visible" style="border-left-color:var(--green);background:rgba(39,201,143,.08);color:var(--green);">🔄 ${w.relavMotivo.substring(0,80)}${w.relavMotivo.length>80?'…':''}</div>`:''}
       <div class="card-actions-row" style="margin-top:6px;opacity:1;justify-content:flex-start;">
-        <button class="icon-btn" onclick="event.stopPropagation();openWorkEdit('${w.id}')" title="Modifica">✏️</button>
+        <button class="icon-btn" onclick="event.stopPropagation();openWorkEdit('${w.id}')" title="Aggiungi nota">✏️</button>
         <button class="icon-btn" onclick="event.stopPropagation();openReminder('${w.id}')" title="Promemoria">🔔</button>
         ${isClientCard?`<button class="icon-btn" onclick="event.stopPropagation();showClientDetail('${w.clientId}')" title="Scheda">👁</button>`:(c?`<button class="icon-btn" onclick="event.stopPropagation();showDetail('${c.id}')" title="Scheda">👁</button>`:'')}
         ${address?`<button class="icon-btn" onclick="event.stopPropagation();window.open('https://maps.google.com/?q='+encodeURIComponent('${address.replace(/'/g,"\'")}'),'_blank')" title="Maps">🗺</button>`:''}
@@ -3091,10 +2857,35 @@ function openPhasePopup(wid){
 function closePhasePopup(){ document.getElementById('phase-popup-overlay').style.display='none'; }
 function setPhase(wid,statusKey){
   const wi=workItems.find(w=>w.id===wid); if(!wi) return;
-  wi.status=statusKey; save();
+  wi.status=statusKey;
+  let autoMsg='';
+  if(statusKey==='CLIENTE ACQUISITO') autoMsg=autoConvertToClient(wi);
+  save();
   pipelineIndex=WORK_STATUSES.findIndex(s=>s.key===statusKey);
   closePhasePopup(); renderKanban();
-  showNotif(null,'✅','Spostato in: '+WORK_STATUSES[pipelineIndex].label);
+  showNotif(null,'✅','Spostato in: '+WORK_STATUSES[pipelineIndex].label+autoMsg);
+}
+// Contatto acquisito in Lavoro in Corso -> diventa automaticamente cliente
+function autoConvertToClient(wi){
+  if(wi.isClient || !wi.contactId) return '';
+  const contact=contacts.find(x=>x.id===wi.contactId); if(!contact) return '';
+  const esistente=clients.find(c=>c.sourceContactId===contact.id);
+  const log=(wi.noteLog||[]).slice();
+  if(esistente){
+    if(!esistente.storico||!esistente.storico.length) esistente.storico=log;
+    return '';
+  }
+  clients.push({
+    ...contact,
+    id:genId(),
+    sourceContactId:contact.id,
+    agenteProvv:contact.agente||'',
+    dataAcq:new Date().toISOString().slice(0,10),
+    noteAcq:'',
+    valore:'',
+    storico:log
+  });
+  return ' — aggiunto ai Clienti';
 }
 function dragStart(e,wid){}
 function dragEnd(e){}
@@ -3106,14 +2897,50 @@ function removeFromWork(wid){
   workItems=workItems.filter(w=>w.id!==wid); save(); renderKanban(); updateStats();
 }
 
+// ── STORICO NOTE ──────────────────────────────────────────
+function esc(t){ return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function fmtNoteTs(ts){
+  if(!ts) return 'Senza data';
+  const d=new Date(ts);
+  return d.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit',year:'numeric'})+' '+d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+}
+// restituisce l'array note (ordine cronologico) di una lavorazione
+function getNoteLog(wi){
+  if(wi.isClient && wi.clientId){ const cl=clients.find(x=>x.id===wi.clientId); return (cl&&cl.storico)||[]; }
+  return wi.noteLog||[];
+}
+function addNoteToWork(wi,text){
+  const entry={ts:Date.now(), text, autore:(typeof currentUser!=='undefined'&&currentUser)?(currentUser.nome+' '+currentUser.cognome):'', fase:wi.status||''};
+  // migra la vecchia nota senza data nello storico (una sola volta)
+  if(!(wi.isClient&&wi.clientId) && wi.workNote && !(wi.noteLog&&wi.noteLog.length)){
+    wi.noteLog=[{ts:0,text:wi.workNote,autore:'',fase:''}];
+  }
+  if(wi.isClient && wi.clientId){
+    const cl=clients.find(x=>x.id===wi.clientId);
+    if(cl){ cl.storico=cl.storico||[]; cl.storico.push(entry); }
+  } else {
+    wi.noteLog=wi.noteLog||[]; wi.noteLog.push(entry);
+  }
+  wi.workNote=text;
+}
+function renderNoteHistory(list){
+  if(!list.length) return '<div style="font-size:12.5px;color:var(--text3);font-style:italic;">Nessun intervento registrato.</div>';
+  return list.slice().reverse().map(n=>`<div style="padding:8px 10px;margin-bottom:6px;background:rgba(79,124,255,.07);border-left:2px solid var(--accent);border-radius:4px;">
+    <div style="font-size:11px;font-weight:700;color:var(--accent2);">${fmtNoteTs(n.ts)}${n.autore?` · ${esc(n.autore)}`:''}${n.fase?` · <span style="color:var(--text3);font-weight:400;">${esc(n.fase)}</span>`:''}</div>
+    <div style="font-size:13px;margin-top:3px;white-space:pre-wrap;">${esc(n.text)}</div></div>`).join('');
+}
+
 // WORK EDIT
 function openWorkEdit(wid){
   const wi=workItems.find(w=>w.id===wid); if(!wi) return;
   const s=WORK_STATUSES.find(x=>x.key===wi.status);
-  const c=contacts.find(x=>x.id===wi.contactId);
+  const c=contacts.find(x=>x.id===wi.contactId)||clients.find(x=>x.id===wi.clientId);
   document.getElementById('we-wid').value=wid;
-  document.getElementById('work-edit-title').textContent=`${c?.ragione||c?.titolare||'—'} — ${s?.label||''}`;
-  document.getElementById('we-note').value=wi.workNote||'';
+  document.getElementById('work-edit-title').textContent=`Aggiungi nota — ${c?.ragione||c?.titolare||wi.tempName||'—'} (${s?.label||''})`;
+  document.getElementById('we-note').value='';
+  let hist=getNoteLog(wi);
+  if(!hist.length && wi.workNote) hist=[{ts:0,text:wi.workNote}];
+  document.getElementById('we-history').innerHTML=renderNoteHistory(hist);
   let html='';
   if(s?.ctxFields){ html='<div class="form-grid">'+s.ctxFields.map(f=>`<div class="form-group"><label class="form-label">${f.label}</label><input class="form-input" type="${f.type}" id="we-${f.id}" value="${wi[f.id]||''}"></div>`).join('')+'</div>'; }
   document.getElementById('we-context-fields').innerHTML=html;
@@ -3124,7 +2951,8 @@ function saveWorkEdit(){
   const wi=workItems.find(w=>w.id===wid); if(!wi) return;
   const s=WORK_STATUSES.find(x=>x.key===wi.status);
   if(s?.ctxFields) s.ctxFields.forEach(f=>{ const el=document.getElementById('we-'+f.id); if(el) wi[f.id]=el.value; });
-  wi.workNote=document.getElementById('we-note').value;
+  const txt=document.getElementById('we-note').value.trim();
+  if(txt) addNoteToWork(wi,txt);
   save(); closeModal('modal-work-edit'); renderKanban();
 }
 
@@ -4372,7 +4200,9 @@ function pannelloResetSection(section){
   if(section==='clients')  clients=[];
   if(section==='fatturati')fatturati=[];
   if(section==='work')     workItems=[];
-  save(); renderPannello();
+  save();
+  cloudPush(); // Sync reset to Firebase
+  renderPannello();
   showNotif(null,'🗑 Sezione Resettata',`Tutti i dati "${labels[section]}" sono stati eliminati.`);
 }
 
@@ -4775,104 +4605,28 @@ const GLS_CON_RITIRO = {
   ]
 };
 
-// ── Margini contratti — condivisi su Firebase (settings/contratti_margini) ──────
-// rowMargins: { rowIndex: marginePct }
-let glsMargins        = {};
-let pdbMargins        = {};
-let brtMargins        = {};
+// rowMargins: { rowIndex: marginePct }  — saved in localStorage per user session
+let glsMargins = {};
+let pdbMargins = {};
+let brtMargins = {};
 let glsPremiumMargins = {};
-let glsRitiroMargins  = {};
+let glsRitiroMargins = {};
 
-/** Scrive i margini correnti nella cache localStorage */
-function _cacheMarginiLS() {
-  localStorage.setItem('crm_gls_margins',        JSON.stringify(glsMargins));
-  localStorage.setItem('crm_pdb_margins',        JSON.stringify(pdbMargins));
-  localStorage.setItem('crm_brt_margins',        JSON.stringify(brtMargins));
-  localStorage.setItem('crm_glspremium_margins', JSON.stringify(glsPremiumMargins));
-  localStorage.setItem('crm_glsritiro_margins',  JSON.stringify(glsRitiroMargins));
-}
-
-/**
- * Carica i margini da Firebase (collection "settings", doc "contratti_margini").
- * Fallback a localStorage se offline o documento non ancora esistente.
- */
-async function loadMarginiFromFirebase() {
-  if (FB_SYNC_ENABLED && window._fbDb) {
-    try {
-      const { getDoc } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
-      const ref = window._fbDoc(window._fbDb, 'settings', 'contratti_margini');
-      const snap = await getDoc(ref);
-      if (snap.exists()) {
-        const d = snap.data();
-        if (d.gls)        glsMargins        = d.gls;
-        if (d.pdb)        pdbMargins        = d.pdb;
-        if (d.brt)        brtMargins        = d.brt;
-        if (d.glsPremium) glsPremiumMargins = d.glsPremium;
-        if (d.glsRitiro)  glsRitiroMargins  = d.glsRitiro;
-        _cacheMarginiLS();
-        console.log('[Margini] Caricati da Firebase settings/contratti_margini');
-        return true;
-      }
-    } catch(e) {
-      console.warn('[Margini] Errore Firebase, fallback localStorage:', e);
-    }
-  }
-  // Fallback offline: legge dalla cache localStorage
-  try { glsMargins        = JSON.parse(localStorage.getItem('crm_gls_margins')       ||'{}'); } catch(e){ glsMargins={}; }
-  try { pdbMargins        = JSON.parse(localStorage.getItem('crm_pdb_margins')       ||'{}'); } catch(e){ pdbMargins={}; }
-  try { brtMargins        = JSON.parse(localStorage.getItem('crm_brt_margins')       ||'{}'); } catch(e){ brtMargins={}; }
+function loadGlsMargins(){
+  try { glsMargins = JSON.parse(localStorage.getItem('crm_gls_margins')||'{}'); } catch(e){ glsMargins={}; }
+  try { pdbMargins = JSON.parse(localStorage.getItem('crm_pdb_margins')||'{}'); } catch(e){ pdbMargins={}; }
+  try { brtMargins = JSON.parse(localStorage.getItem('crm_brt_margins')||'{}'); } catch(e){ brtMargins={}; }
   try { glsPremiumMargins = JSON.parse(localStorage.getItem('crm_glspremium_margins')||'{}'); } catch(e){ glsPremiumMargins={}; }
-  try { glsRitiroMargins  = JSON.parse(localStorage.getItem('crm_glsritiro_margins') ||'{}'); } catch(e){ glsRitiroMargins={}; }
-  console.log('[Margini] Caricati da localStorage (offline/fallback)');
-  return false;
+  try { glsRitiroMargins = JSON.parse(localStorage.getItem('crm_glsritiro_margins')||'{}'); } catch(e){ glsRitiroMargins={}; }
 }
-
-/**
- * Salva i margini su Firebase (settings/contratti_margini) e aggiorna la cache localStorage.
- * Struttura doc: { gls, pdb, brt, glsPremium, glsRitiro, _ts }
- */
-async function saveMarginiToFirebase() {
-  _cacheMarginiLS(); // aggiorna sempre la cache locale
-  if (!FB_SYNC_ENABLED || !window._fbDb) return;
-  try {
-    const ref = window._fbDoc(window._fbDb, 'settings', 'contratti_margini');
-    await window._fbSetDoc(ref, {
-      gls:        glsMargins,
-      pdb:        pdbMargins,
-      brt:        brtMargins,
-      glsPremium: glsPremiumMargins,
-      glsRitiro:  glsRitiroMargins,
-      _ts:        Date.now()
-    });
-    setSyncStatus('ok', 'Margini salvati ' + new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}));
-    console.log('[Margini] Salvati su Firebase settings/contratti_margini');
-  } catch(e) {
-    console.error('[Margini] Errore salvataggio Firebase:', e);
-    setSyncStatus('error','Errore salvataggio margini');
-  }
-}
-
-/**
- * loadGlsMargins — usata da renderContratti().
- * NON sovrascrive i globals se già popolati da Firebase.
- * Legge localStorage solo se i globals sono vuoti (primo render prima del load asincrono).
- */
-function loadGlsMargins() {
-  if (!Object.keys(glsMargins).length)
-    try { glsMargins        = JSON.parse(localStorage.getItem('crm_gls_margins')       ||'{}'); } catch(e){ glsMargins={}; }
-  if (!Object.keys(pdbMargins).length)
-    try { pdbMargins        = JSON.parse(localStorage.getItem('crm_pdb_margins')       ||'{}'); } catch(e){ pdbMargins={}; }
-  if (!Object.keys(brtMargins).length)
-    try { brtMargins        = JSON.parse(localStorage.getItem('crm_brt_margins')       ||'{}'); } catch(e){ brtMargins={}; }
-  if (!Object.keys(glsPremiumMargins).length)
-    try { glsPremiumMargins = JSON.parse(localStorage.getItem('crm_glspremium_margins')||'{}'); } catch(e){ glsPremiumMargins={}; }
-  if (!Object.keys(glsRitiroMargins).length)
-    try { glsRitiroMargins  = JSON.parse(localStorage.getItem('crm_glsritiro_margins') ||'{}'); } catch(e){ glsRitiroMargins={}; }
-}
-
-/** saveGlsMargins — chiamata dopo ogni modifica margine dall'utente */
-function saveGlsMargins() {
-  saveMarginiToFirebase(); // scrive su Firebase + aggiorna localStorage cache
+function saveGlsMargins(){
+  localStorage.setItem('crm_gls_margins', JSON.stringify(glsMargins));
+  localStorage.setItem('crm_pdb_margins', JSON.stringify(pdbMargins));
+  localStorage.setItem('crm_brt_margins', JSON.stringify(brtMargins));
+  localStorage.setItem('crm_glspremium_margins', JSON.stringify(glsPremiumMargins));
+  localStorage.setItem('crm_glsritiro_margins', JSON.stringify(glsRitiroMargins));
+  // Push to Firebase so all users see the same margins
+  cloudPush();
 }
 
 function renderContratti(){
@@ -6029,9 +5783,7 @@ setSyncStatus('saving','Connessione Firebase…');
 registerSW();
 initFirebase(FB_CONFIG).then(ok=>{
   if(ok){
-    cloudPull().then(async pulled=>{
-      // Carica i margini dal doc dedicato settings/contratti_margini
-      await loadMarginiFromFirebase();
+    cloudPull().then(pulled=>{
       // After pull, re-apply seed users in case they were missing on Firebase
       const changed = applySeedUsers();
       if(changed) cloudPush(); // sync seed users to Firebase
@@ -6043,943 +5795,6 @@ initFirebase(FB_CONFIG).then(ok=>{
     setSyncStatus('error','Errore Firebase');
   }
 });
-
-// ═══════════════════════════════════════════════════════════
-// SPEDISCI.ONLINE
-// ═══════════════════════════════════════════════════════════
-
-let spedizioniData = {}; // { 'gen-2026': [{cliente, spedizioni, colli, prezzo, totale}], ... }
-
-// Pre-loaded data from imported PDFs
-const SPED_PRELOADED = {
-  'gen-2026': [
-    {cliente:'QUICK MARANO',spedizioni:9,colli:11,prezzo:74.30,iva:16.35,totale:90.65},
-    {cliente:'QUICK NAPOLI',spedizioni:29,colli:29,prezzo:116.04,iva:25.53,totale:141.57},
-    {cliente:'17 LOVE',spedizioni:522,colli:522,prezzo:3531.30,iva:776.89,totale:4308.19},
-    {cliente:'FUTURA HOSPITAL sas di Ciro Carandente',spedizioni:71,colli:77,prezzo:531.97,iva:117.03,totale:649.00},
-    {cliente:'PHS GROUP SRL',spedizioni:13,colli:13,prezzo:90.35,iva:19.88,totale:110.23},
-    {cliente:'EAGLE SRLS',spedizioni:32,colli:32,prezzo:180.55,iva:39.72,totale:220.27},
-    {cliente:'ALL PRINTS DI CARMINE LA MAESTRA',spedizioni:48,colli:48,prezzo:291.36,iva:64.10,totale:355.46},
-    {cliente:'JOLIES BIJOUX di Angela Verde',spedizioni:2,colli:2,prezzo:16.28,iva:3.58,totale:19.86},
-    {cliente:'ARINANI di ARIANNA BORZACCHELLI',spedizioni:77,colli:77,prezzo:488.79,iva:107.53,totale:596.32},
-    {cliente:'NAOMI DI MAURO',spedizioni:5,colli:5,prezzo:43.83,iva:9.64,totale:53.47},
-    {cliente:'F.P.K. RACING KART',spedizioni:16,colli:16,prezzo:189.49,iva:41.69,totale:231.18},
-    {cliente:'FERRAZZOLA CLAUDIA',spedizioni:250,colli:250,prezzo:1518.21,iva:334.01,totale:1852.22},
-    {cliente:'BABY BIRBA',spedizioni:13,colli:13,prezzo:82.04,iva:18.05,totale:100.09},
-    {cliente:'BEAUTY SERVICE SAS',spedizioni:25,colli:35,prezzo:269.44,iva:59.28,totale:328.72},
-    {cliente:'TEINA ADAM SAS',spedizioni:79,colli:90,prezzo:678.38,iva:149.24,totale:827.62},
-    {cliente:'4EVER SRL',spedizioni:4,colli:4,prezzo:23.88,iva:5.25,totale:29.13},
-    {cliente:'Innovation & Networking SRL',spedizioni:52,colli:52,prezzo:384.72,iva:84.64,totale:469.36},
-    {cliente:'EDIEMME S.R.L.',spedizioni:488,colli:491,prezzo:2626.42,iva:577.81,totale:3204.23},
-    {cliente:'EUROFFICE S.R.L.',spedizioni:78,colli:78,prezzo:525.09,iva:115.52,totale:640.61},
-    {cliente:'BUON RIPOSO MATERASSI',spedizioni:233,colli:269,prezzo:2405.64,iva:529.24,totale:2934.88},
-    {cliente:'ERREVITRADE',spedizioni:433,colli:435,prezzo:2453.89,iva:539.86,totale:2993.75},
-    {cliente:'Vinicola Fior di Vino sas di De Liso',spedizioni:1,colli:1,prezzo:10.40,iva:2.29,totale:12.69},
-    {cliente:'MI.RA. s.r.l.',spedizioni:14,colli:15,prezzo:93.41,iva:20.55,totale:113.96},
-    {cliente:'FERRAMENTA DE ROSA di Florio Ciro',spedizioni:16,colli:17,prezzo:185.78,iva:40.87,totale:226.65},
-    {cliente:'G-SPOT SRLS',spedizioni:4,colli:28,prezzo:93.96,iva:20.67,totale:114.63},
-    {cliente:'CAFIERO LUIGI',spedizioni:7,colli:7,prezzo:45.96,iva:10.11,totale:56.07},
-    {cliente:'Leonardo srl',spedizioni:97,colli:120,prezzo:847.88,iva:186.53,totale:1034.41},
-    {cliente:'ORO BIANCO CREAZIONI ARENA',spedizioni:7,colli:7,prezzo:94.72,iva:20.84,totale:115.56},
-    {cliente:'SATURA EDITRICE SRL',spedizioni:202,colli:203,prezzo:1324.52,iva:291.39,totale:1615.91},
-    {cliente:'DE PEPPO S.R.L.',spedizioni:5,colli:8,prezzo:50.92,iva:11.20,totale:62.12},
-    {cliente:'DISPLAY SRL',spedizioni:9,colli:10,prezzo:160.13,iva:35.23,totale:195.36},
-    {cliente:'FUSCO FULVIO & C. S.R.L.',spedizioni:1,colli:1,prezzo:5.50,iva:1.21,totale:6.71},
-    {cliente:'SIERVO S.R.L.',spedizioni:100,colli:123,prezzo:1041.61,iva:229.15,totale:1270.76},
-    {cliente:'ARIEL ITALIA SRLS',spedizioni:62,colli:89,prezzo:900.38,iva:198.08,totale:1098.46},
-    {cliente:'GIFA SRL',spedizioni:240,colli:271,prezzo:1397.37,iva:307.42,totale:1704.79},
-    {cliente:'BUDELLA D.O.C. S.r.l di Varlese Stefano',spedizioni:22,colli:29,prezzo:276.18,iva:60.76,totale:336.94},
-    {cliente:'ANGELO DE ROSA',spedizioni:58,colli:58,prezzo:469.97,iva:103.39,totale:573.36},
-    {cliente:'LA NUOVA CRIMAR SRL',spedizioni:3,colli:3,prezzo:28.67,iva:6.31,totale:34.98},
-    {cliente:'I.B.A di Varlese Giuseppe srl',spedizioni:4,colli:12,prezzo:109.50,iva:24.09,totale:133.59},
-    {cliente:'PROGETTO ACQUE SRL',spedizioni:10,colli:10,prezzo:102.55,iva:22.56,totale:125.11},
-    {cliente:'SWEET WORLD DI BORRELLI AGNESE',spedizioni:7,colli:7,prezzo:28.28,iva:6.22,totale:34.50},
-    {cliente:'MILA CAGGIANO',spedizioni:132,colli:132,prezzo:1226.16,iva:269.76,totale:1495.92},
-    {cliente:'GM MEDICA',spedizioni:31,colli:33,prezzo:260.42,iva:57.29,totale:317.71},
-    {cliente:'CICLI PUZONE S.r.l.',spedizioni:86,colli:86,prezzo:966.68,iva:212.67,totale:1179.35},
-    {cliente:'Audio Point di Pinto Luca',spedizioni:6,colli:6,prezzo:41.70,iva:9.17,totale:50.87},
-    {cliente:'CA.FI.MI. GROUP SRL',spedizioni:624,colli:628,prezzo:4062.87,iva:893.83,totale:4956.70},
-    {cliente:'Boemio Bike Lab',spedizioni:2,colli:2,prezzo:21.53,iva:4.74,totale:26.27},
-    {cliente:'R-Style',spedizioni:80,colli:80,prezzo:483.58,iva:106.39,totale:589.97},
-    {cliente:'FUMETTI E GADGET VOMERO',spedizioni:373,colli:373,prezzo:2579.07,iva:567.40,totale:3146.47},
-    {cliente:'Littleamericana di Ferraro Antonella',spedizioni:75,colli:82,prezzo:463.96,iva:102.07,totale:566.03},
-    {cliente:'TANIASHOP - ESPOSITO GAETANA',spedizioni:534,colli:543,prezzo:2834.39,iva:623.57,totale:3457.96},
-    {cliente:'MAREPOINT di Antonio Alberto',spedizioni:48,colli:54,prezzo:558.14,iva:122.79,totale:680.93},
-    {cliente:'VASSURA SRL',spedizioni:47,colli:47,prezzo:285.63,iva:62.84,totale:348.47},
-    {cliente:'BEAUTY TOP s.r.l.',spedizioni:7,colli:13,prezzo:78.09,iva:17.18,totale:95.27},
-    {cliente:'ABC FLOOR DESIGNER SRL',spedizioni:4,colli:4,prezzo:53.00,iva:11.66,totale:64.66},
-    {cliente:'DITTA MASSIMO VALENTINO S.R.L.',spedizioni:3,colli:6,prezzo:63.76,iva:14.03,totale:77.79},
-    {cliente:'Dipa srl',spedizioni:1,colli:1,prezzo:10.09,iva:2.22,totale:12.31},
-    {cliente:'081 OFFICE & SUPPLIES SRL',spedizioni:682,colli:682,prezzo:3481.26,iva:765.88,totale:4247.14},
-    {cliente:'VANITA\' DITTA DI AUDINO STEFANO',spedizioni:11,colli:11,prezzo:83.86,iva:18.45,totale:102.31},
-    {cliente:'EVG STORE',spedizioni:34,colli:34,prezzo:144.42,iva:31.77,totale:176.19},
-    {cliente:'IDROSANITARIA CIVITAL SRL',spedizioni:137,colli:137,prezzo:644.70,iva:141.83,totale:786.53},
-    {cliente:'ZETA CARPET di Cinque Federica',spedizioni:7,colli:7,prezzo:49.15,iva:10.81,totale:59.96},
-    {cliente:'2M S.R.L.',spedizioni:82,colli:91,prezzo:479.92,iva:105.58,totale:585.50},
-    {cliente:'TC S.R.L. Taverna Colauri',spedizioni:13,colli:13,prezzo:118.62,iva:26.10,totale:144.72},
-    {cliente:'ANTHEA GIOIELLI DI CIPOLLETTA VALERIO',spedizioni:59,colli:59,prezzo:295.64,iva:65.04,totale:360.68},
-    {cliente:'MY GARDEN SRL UNIPERSONALE',spedizioni:31,colli:34,prezzo:377.43,iva:83.03,totale:460.46},
-    {cliente:'L&G MOTO di Giovanni De Giambattista',spedizioni:6,colli:6,prezzo:36.69,iva:8.07,totale:44.76},
-    {cliente:'SPIRITUAL SRL',spedizioni:2369,colli:2369,prezzo:11498.35,iva:2529.64,totale:14027.99},
-    {cliente:'Wayne Factory Costuming Studio S.r.l.',spedizioni:1,colli:1,prezzo:14.44,iva:3.18,totale:17.62},
-    {cliente:'LUISA BUONOCORE',spedizioni:4,colli:4,prezzo:57.76,iva:12.71,totale:70.47},
-    {cliente:'Roberto Tessuti e Biancheria di Spina Roberto',spedizioni:13,colli:13,prezzo:111.16,iva:24.46,totale:135.62},
-    {cliente:'CASEIFICIO AURORA SNC',spedizioni:7,colli:7,prezzo:67.90,iva:14.94,totale:82.84},
-    {cliente:'MV LAINO ACCESSORI SRL',spedizioni:2,colli:2,prezzo:11.58,iva:2.55,totale:14.13},
-    {cliente:'FIORENTINO ANNA',spedizioni:4,colli:4,prezzo:48.38,iva:10.64,totale:59.02},
-    {cliente:'FENIX HOME SRLS',spedizioni:840,colli:840,prezzo:4573.08,iva:1006.08,totale:5579.16},
-    {cliente:'LUBRANO S.r.l',spedizioni:27,colli:27,prezzo:163.14,iva:35.89,totale:199.03},
-    {cliente:'MICROPADEL DI DANIEL D\'AMBROSIO',spedizioni:408,colli:408,prezzo:2058.01,iva:452.76,totale:2510.77},
-    {cliente:'MATHEUS ANDRE NUNES PEREIRA SILVA',spedizioni:22,colli:22,prezzo:210.80,iva:46.38,totale:257.18},
-    {cliente:'PLEA S.R.L.',spedizioni:7,colli:10,prezzo:168.45,iva:37.06,totale:205.51},
-    {cliente:'DRINK UP S.R.L.',spedizioni:38,colli:47,prezzo:760.83,iva:167.38,totale:928.21},
-    {cliente:'FARMACIA INTERNAZIONALE IRIS DIANA',spedizioni:812,colli:815,prezzo:3710.99,iva:816.42,totale:4527.41},
-    {cliente:'IAM CONSULTING S.r.l',spedizioni:345,colli:346,prezzo:2432.56,iva:535.16,totale:2967.72},
-    {cliente:'CSE FORMAZIONE SRL',spedizioni:43,colli:46,prezzo:391.33,iva:86.09,totale:477.42},
-    {cliente:'MEDINOVA srl',spedizioni:38,colli:39,prezzo:338.60,iva:74.49,totale:413.09},
-    {cliente:'MILANO CICLI S.R.L.',spedizioni:2,colli:2,prezzo:12.63,iva:2.78,totale:15.41},
-    {cliente:'STAR RC SRLS',spedizioni:35,colli:36,prezzo:267.34,iva:58.81,totale:326.15},
-    {cliente:'FESTA LAB S.R.L.',spedizioni:84,colli:276,prezzo:1969.37,iva:433.26,totale:2402.63},
-    {cliente:'DI STEFANO ALFREDO',spedizioni:35,colli:35,prezzo:2172.18,iva:477.88,totale:2650.06},
-    {cliente:'farmacia internazionale diana iris',spedizioni:878,colli:880,prezzo:4008.77,iva:881.93,totale:4890.70},
-    {cliente:'AUTOTRACK TECHNOLOGY SYSTEM SRL',spedizioni:65,colli:69,prezzo:691.24,iva:152.07,totale:843.31},
-    {cliente:'ACUSTICA BORRELLI S.R.L',spedizioni:4,colli:4,prezzo:21.20,iva:4.66,totale:25.86},
-    {cliente:'DI VICINO MARIA',spedizioni:257,colli:257,prezzo:3752.07,iva:825.46,totale:4577.53},
-    {cliente:'DESIDERI di Pinto Roberto',spedizioni:4,colli:4,prezzo:24.54,iva:5.40,totale:29.94},
-    {cliente:'R.M. SRL',spedizioni:380,colli:583,prezzo:4095.80,iva:901.08,totale:4996.88},
-    {cliente:'SANITALIA CARE SRL',spedizioni:105,colli:121,prezzo:769.79,iva:169.35,totale:939.14},
-    {cliente:'AZSTOCK SRLS',spedizioni:30,colli:42,prezzo:4117.24,iva:905.79,totale:5023.03},
-    {cliente:'AVELIN SERVICE',spedizioni:154,colli:154,prezzo:1387.87,iva:305.33,totale:1693.20},
-    {cliente:'PROGETTO LUCE SRL',spedizioni:556,colli:559,prezzo:2680.39,iva:589.69,totale:3270.08},
-    {cliente:'BUSINESS ITALIA S.R.L.',spedizioni:17,colli:17,prezzo:133.92,iva:29.46,totale:163.38},
-    {cliente:'Marling srl MARIO SPATARELLA',spedizioni:313,colli:313,prezzo:1786.43,iva:393.01,totale:2179.44},
-    {cliente:'GUARINO SALVATORE',spedizioni:88,colli:90,prezzo:595.66,iva:131.05,totale:726.71},
-    {cliente:'ELCOM DISTRIBUZIONE SRL',spedizioni:1079,colli:1147,prezzo:8522.07,iva:1874.86,totale:10396.93},
-    {cliente:'EFFECI STUDIO di Colaneri Fabrizio',spedizioni:67,colli:76,prezzo:523.28,iva:115.12,totale:638.40},
-    {cliente:'REALTECH S.R.L.S.',spedizioni:10,colli:10,prezzo:63.05,iva:13.87,totale:76.92},
-    {cliente:'COLORI PARATI & DECORI DI RONGA RAFFAELE',spedizioni:80,colli:91,prezzo:1016.86,iva:223.71,totale:1240.57},
-    {cliente:'Affida Napoli di Napolano Gianni',spedizioni:1,colli:1,prezzo:9.16,iva:2.02,totale:11.18},
-    {cliente:'MESOTECH SRL',spedizioni:26,colli:30,prezzo:212.54,iva:46.76,totale:259.30},
-    {cliente:'Carlotta Pagano',spedizioni:140,colli:140,prezzo:1247.82,iva:274.52,totale:1522.34},
-    {cliente:'PFG INTERNATIONAL SRL',spedizioni:4,colli:4,prezzo:29.00,iva:6.38,totale:35.38},
-    {cliente:'LA ROCCA ANTONIETTA',spedizioni:121,colli:123,prezzo:1046.02,iva:230.12,totale:1276.14},
-    {cliente:'EASY MEDIA SOLUTIONS SRL',spedizioni:2647,colli:2647,prezzo:10739.72,iva:2362.74,totale:13102.46},
-    {cliente:'APRO SRL',spedizioni:283,colli:320,prezzo:2770.93,iva:609.60,totale:3380.53},
-    {cliente:'EXPERTSHOP DI MAURO GENNARO',spedizioni:201,colli:224,prezzo:1247.32,iva:274.41,totale:1521.73},
-    {cliente:'DIFFERENCE STORE',spedizioni:322,colli:322,prezzo:1693.40,iva:372.55,totale:2065.95},
-    {cliente:'NAPOLI HOME DESIGN SRL',spedizioni:19,colli:26,prezzo:243.35,iva:53.54,totale:296.89},
-    {cliente:'IL NIDO 2.ZERO',spedizioni:17,colli:19,prezzo:300.84,iva:66.18,totale:367.02},
-    {cliente:'ELLEX SRLS',spedizioni:5,colli:5,prezzo:38.60,iva:8.49,totale:47.09},
-    {cliente:'CASEIFICIO PETRELLA SRL',spedizioni:4,colli:4,prezzo:42.61,iva:9.37,totale:51.98},
-    {cliente:'COSMETICI & MAKE UP di Zazzaro Eleonora',spedizioni:31,colli:80,prezzo:479.60,iva:105.51,totale:585.11},
-    {cliente:'DI TUTTO PER TUTTI',spedizioni:217,colli:217,prezzo:951.40,iva:209.31,totale:1160.71},
-    {cliente:'NUS COLLECTION S.R.L.',spedizioni:18,colli:18,prezzo:91.83,iva:20.20,totale:112.03},
-    {cliente:'LA BEVANDA DEL RE\' SRL',spedizioni:310,colli:336,prezzo:2569.39,iva:565.27,totale:3134.66},
-    {cliente:'OTTICA Cav LUIGI BUONO s.r.l',spedizioni:27,colli:27,prezzo:123.07,iva:27.08,totale:150.15},
-    {cliente:'Hard2Buff',spedizioni:402,colli:407,prezzo:3060.44,iva:673.30,totale:3733.74},
-    {cliente:'Pianeta Risparmio Gruppo Bralant',spedizioni:239,colli:396,prezzo:3506.60,iva:771.45,totale:4278.05},
-    {cliente:'NATUREPRO DI ANNUNZIATA MICHELE',spedizioni:32,colli:32,prezzo:173.82,iva:38.24,totale:212.06},
-    {cliente:'GALVANICA PARTENOPEA DEI F.LLI LANCIATO SRL',spedizioni:48,colli:50,prezzo:1010.37,iva:222.28,totale:1232.65},
-    {cliente:'BE ART Srls',spedizioni:411,colli:448,prezzo:2336.39,iva:514.01,totale:2850.40},
-    {cliente:'PLATFARM',spedizioni:37,colli:37,prezzo:234.40,iva:51.57,totale:285.97},
-    {cliente:'GRACE CREATIVE di Grazia Frisia Esposito',spedizioni:4,colli:4,prezzo:35.30,iva:7.77,totale:43.07},
-    {cliente:'siervo s.r.l',spedizioni:46,colli:52,prezzo:587.20,iva:129.18,totale:716.38},
-    {cliente:'GM GROUP SRL',spedizioni:12,colli:18,prezzo:138.84,iva:30.54,totale:169.38},
-    {cliente:'PHOTO FACTORY di Secondiano Vergara',spedizioni:238,colli:238,prezzo:1173.53,iva:258.18,totale:1431.71},
-    {cliente:'EMMEBI DI Mauro Baratto',spedizioni:92,colli:92,prezzo:588.50,iva:129.47,totale:717.97},
-    {cliente:'MARINO ANNA SRL',spedizioni:26,colli:26,prezzo:133.64,iva:29.40,totale:163.04},
-    {cliente:'MONTECARLO CLUB SRL',spedizioni:96,colli:96,prezzo:519.57,iva:114.31,totale:633.88},
-    {cliente:'AT GROUP srls',spedizioni:112,colli:112,prezzo:533.00,iva:117.26,totale:650.26},
-    {cliente:'ECLISSI DI VERGARA ANGELINA',spedizioni:11,colli:16,prezzo:196.59,iva:43.25,totale:239.84},
-    {cliente:'PURO PET',spedizioni:122,colli:122,prezzo:685.20,iva:150.74,totale:835.94},
-    {cliente:'SEISETA SRL',spedizioni:346,colli:350,prezzo:2856.05,iva:628.33,totale:3484.38},
-    {cliente:'TO BUSINESS SRLS',spedizioni:25,colli:25,prezzo:124.75,iva:27.45,totale:152.20},
-    {cliente:'ZIGROS SAS DI ZITO CARMELA&C',spedizioni:25,colli:25,prezzo:117.20,iva:25.78,totale:142.98},
-    {cliente:'EXPRESS PARTENOPEO',spedizioni:102,colli:146,prezzo:917.15,iva:201.77,totale:1118.92},
-    {cliente:'DBL COMPANY SRL',spedizioni:3,colli:3,prezzo:28.76,iva:6.33,totale:35.09},
-    {cliente:'LA GELATIERA DOLCE SRL',spedizioni:218,colli:247,prezzo:1057.48,iva:232.65,totale:1290.13},
-    {cliente:'MATTIA INFUSINO',spedizioni:33,colli:35,prezzo:438.18,iva:96.40,totale:534.58},
-    {cliente:'JSC SRLS',spedizioni:8,colli:8,prezzo:48.08,iva:10.58,totale:58.66},
-    {cliente:'COSTRUISCI E ARREDA S.R.L.',spedizioni:1,colli:1,prezzo:6.00,iva:1.32,totale:7.32},
-    {cliente:'YANG LINLIN',spedizioni:38,colli:38,prezzo:215.36,iva:47.38,totale:262.74},
-    {cliente:'MAR RECREO S.R.L.',spedizioni:1,colli:1,prezzo:10.00,iva:2.20,totale:12.20},
-    {cliente:'ARIEL (P)',spedizioni:53,colli:74,prezzo:887.27,iva:195.20,totale:1082.47},
-    {cliente:'OIM MERCHANDISING SRL',spedizioni:159,colli:163,prezzo:817.11,iva:179.76,totale:996.87},
-    {cliente:'GVCTEX SNC DI BORRELLI V. & G.',spedizioni:12,colli:12,prezzo:79.54,iva:17.50,totale:97.04},
-    {cliente:'ACE OF FOOD & DRINK SRLS',spedizioni:37,colli:37,prezzo:262.29,iva:57.70,totale:319.99},
-    {cliente:'ELCOM-DISTRIBUZIONE srl',spedizioni:71,colli:74,prezzo:795.59,iva:175.03,totale:970.62}
-  ],
-  'feb-2026': [
-    {cliente:'QUICK MARANO',spedizioni:5,colli:5,prezzo:33.63,iva:7.40,totale:41.03},
-    {cliente:'QUICK NAPOLI',spedizioni:31,colli:31,prezzo:124.25,iva:27.34,totale:151.59},
-    {cliente:'17 LOVE',spedizioni:234,colli:234,prezzo:1575.12,iva:346.53,totale:1921.65},
-    {cliente:'FUTURA HOSPITAL sas di Ciro Carandente',spedizioni:56,colli:85,prezzo:471.39,iva:103.71,totale:575.10},
-    {cliente:'PHS GROUP SRL',spedizioni:10,colli:10,prezzo:69.50,iva:15.29,totale:84.79},
-    {cliente:'EAGLE SRLS',spedizioni:41,colli:41,prezzo:204.01,iva:44.88,totale:248.89},
-    {cliente:'ALL PRINTS DI CARMINE LA MAESTRA',spedizioni:34,colli:34,prezzo:232.52,iva:51.15,totale:283.67},
-    {cliente:'JOLIES BIJOUX di Angela Verde',spedizioni:1,colli:1,prezzo:6.83,iva:1.50,totale:8.33},
-    {cliente:'ARINANI di ARIANNA BORZACCHELLI',spedizioni:77,colli:77,prezzo:448.80,iva:98.74,totale:547.54},
-    {cliente:'NAOMI DI MAURO',spedizioni:10,colli:10,prezzo:80.49,iva:17.71,totale:98.20},
-    {cliente:'F.P.K. RACING KART',spedizioni:17,colli:17,prezzo:161.68,iva:35.57,totale:197.25},
-    {cliente:'FERRAZZOLA CLAUDIA',spedizioni:212,colli:213,prezzo:1359.58,iva:299.11,totale:1658.69},
-    {cliente:'BABY BIRBA',spedizioni:12,colli:12,prezzo:80.96,iva:17.81,totale:98.77},
-    {cliente:'BEAUTY SERVICE SAS',spedizioni:19,colli:28,prezzo:202.27,iva:44.50,totale:246.77},
-    {cliente:'TEINA ADAM SAS',spedizioni:76,colli:93,prezzo:635.69,iva:139.85,totale:775.54},
-    {cliente:'4EVER SRL',spedizioni:29,colli:31,prezzo:203.39,iva:44.75,totale:248.14},
-    {cliente:'Innovation & Networking SRL',spedizioni:45,colli:46,prezzo:369.20,iva:81.22,totale:450.42},
-    {cliente:'EDIEMME S.R.L.',spedizioni:644,colli:649,prezzo:3364.62,iva:740.22,totale:4104.84},
-    {cliente:'EUROFFICE S.R.L.',spedizioni:49,colli:52,prezzo:523.57,iva:115.19,totale:638.76},
-    {cliente:'BUON RIPOSO MATERASSI',spedizioni:194,colli:215,prezzo:1879.12,iva:413.41,totale:2292.53},
-    {cliente:'ERREVITRADE',spedizioni:312,colli:314,prezzo:1581.97,iva:348.03,totale:1930.00},
-    {cliente:'MI.RA. s.r.l.',spedizioni:65,colli:66,prezzo:431.09,iva:94.84,totale:525.93},
-    {cliente:'FERRAMENTA DE ROSA di Florio Ciro',spedizioni:14,colli:14,prezzo:220.39,iva:48.49,totale:268.88},
-    {cliente:'G-SPOT SRLS',spedizioni:4,colli:22,prezzo:67.29,iva:14.80,totale:82.09},
-    {cliente:'DE ROSA SRL',spedizioni:705,colli:711,prezzo:3076.55,iva:676.84,totale:3753.39},
-    {cliente:'CAFIERO LUIGI',spedizioni:4,colli:4,prezzo:26.58,iva:5.85,totale:32.43},
-    {cliente:'Leonardo srl',spedizioni:43,colli:81,prezzo:446.87,iva:98.31,totale:545.18},
-    {cliente:'ORO BIANCO CREAZIONI ARENA',spedizioni:12,colli:17,prezzo:190.60,iva:41.93,totale:232.53},
-    {cliente:'SATURA EDITRICE SRL',spedizioni:21,colli:21,prezzo:139.42,iva:30.67,totale:170.09},
-    {cliente:'DE PEPPO S.R.L.',spedizioni:2,colli:2,prezzo:22.64,iva:4.98,totale:27.62},
-    {cliente:'DISPLAY SRL',spedizioni:3,colli:4,prezzo:179.02,iva:39.38,totale:218.40},
-    {cliente:'FUSCO FULVIO & C. S.R.L.',spedizioni:1,colli:1,prezzo:5.50,iva:1.21,totale:6.71},
-    {cliente:'SIERVO S.R.L.',spedizioni:80,colli:100,prezzo:784.57,iva:172.61,totale:957.18},
-    {cliente:'ARIEL ITALIA SRLS',spedizioni:96,colli:145,prezzo:1814.47,iva:399.18,totale:2213.65},
-    {cliente:'GIFA SRL',spedizioni:261,colli:301,prezzo:1547.47,iva:340.44,totale:1887.91},
-    {cliente:'BUDELLA D.O.C. S.r.l di Varlese Stefano',spedizioni:11,colli:26,prezzo:252.13,iva:55.47,totale:307.60},
-    {cliente:'ANGELO DE ROSA',spedizioni:55,colli:55,prezzo:426.77,iva:93.89,totale:520.66},
-    {cliente:'I.B.A di Varlese Giuseppe srl',spedizioni:2,colli:2,prezzo:23.15,iva:5.09,totale:28.24},
-    {cliente:'SWEET WORLD DI BORRELLI AGNESE',spedizioni:9,colli:11,prezzo:40.87,iva:8.99,totale:49.86},
-    {cliente:'MILA CAGGIANO',spedizioni:81,colli:81,prezzo:727.30,iva:160.01,totale:887.31},
-    {cliente:'GM MEDICA',spedizioni:22,colli:22,prezzo:152.31,iva:33.51,totale:185.82},
-    {cliente:'Adriano Cammisa Legalized',spedizioni:2,colli:2,prezzo:17.58,iva:3.87,totale:21.45},
-    {cliente:'CICLI PUZONE S.r.l.',spedizioni:66,colli:67,prezzo:723.32,iva:159.13,totale:882.45},
-    {cliente:'Audio Point di Pinto Luca',spedizioni:6,colli:6,prezzo:41.70,iva:9.17,totale:50.87},
-    {cliente:'CA.FI.MI. GROUP SRL',spedizioni:612,colli:615,prezzo:4066.74,iva:894.68,totale:4961.42},
-    {cliente:'Boemio Bike Lab',spedizioni:2,colli:2,prezzo:12.56,iva:2.76,totale:15.32},
-    {cliente:'R-Style',spedizioni:61,colli:61,prezzo:380.33,iva:83.67,totale:464.00},
-    {cliente:'FUMETTI E GADGET VOMERO',spedizioni:320,colli:320,prezzo:2273.90,iva:500.26,totale:2774.16},
-    {cliente:'Littleamericana di Ferraro Antonella',spedizioni:38,colli:39,prezzo:222.21,iva:48.89,totale:271.10},
-    {cliente:'TANIASHOP - ESPOSITO GAETANA',spedizioni:506,colli:512,prezzo:2635.20,iva:579.74,totale:3214.94},
-    {cliente:'MAREPOINT di Antonio Alberto',spedizioni:53,colli:64,prezzo:505.24,iva:111.15,totale:616.39},
-    {cliente:'VASSURA SRL',spedizioni:42,colli:43,prezzo:271.37,iva:59.70,totale:331.07},
-    {cliente:'BEAUTY TOP s.r.l.',spedizioni:15,colli:23,prezzo:161.69,iva:35.57,totale:197.26},
-    {cliente:'ABC FLOOR DESIGNER SRL',spedizioni:8,colli:8,prezzo:128.47,iva:28.26,totale:156.73},
-    {cliente:'DITTA MASSIMO VALENTINO S.R.L.',spedizioni:1,colli:1,prezzo:6.29,iva:1.38,totale:7.67},
-    {cliente:'Dipa srl',spedizioni:8,colli:8,prezzo:46.88,iva:10.31,totale:57.19},
-    {cliente:'081 OFFICE & SUPPLIES SRL',spedizioni:706,colli:706,prezzo:3391.45,iva:746.12,totale:4137.57},
-    {cliente:'VANITA\' DITTA DI AUDINO STEFANO',spedizioni:2,colli:2,prezzo:10.44,iva:2.30,totale:12.74},
-    {cliente:'EVG STORE',spedizioni:73,colli:73,prezzo:293.32,iva:64.53,totale:357.85},
-    {cliente:'IDROSANITARIA CIVITAL SRL',spedizioni:135,colli:135,prezzo:675.17,iva:148.54,totale:823.71},
-    {cliente:'ZETA CARPET di Cinque Federica',spedizioni:13,colli:15,prezzo:86.14,iva:18.95,totale:105.09},
-    {cliente:'2M S.R.L.',spedizioni:57,colli:66,prezzo:347.47,iva:76.44,totale:423.91},
-    {cliente:'TC S.R.L. Taverna Colauri',spedizioni:22,colli:22,prezzo:177.99,iva:39.16,totale:217.15},
-    {cliente:'ANTHEA GIOIELLI DI CIPOLLETTA VALERIO',spedizioni:81,colli:81,prezzo:423.25,iva:93.12,totale:516.37},
-    {cliente:'MY GARDEN SRL UNIPERSONALE',spedizioni:12,colli:13,prezzo:142.90,iva:31.44,totale:174.34},
-    {cliente:'L&G MOTO di Giovanni De Giambattista',spedizioni:1,colli:1,prezzo:5.51,iva:1.21,totale:6.72},
-    {cliente:'SPIRITUAL SRL',spedizioni:3258,colli:3265,prezzo:15378.54,iva:3383.28,totale:18761.82},
-    {cliente:'Wayne Factory Costuming Studio S.r.l.',spedizioni:2,colli:2,prezzo:28.88,iva:6.35,totale:35.23},
-    {cliente:'LUISA BUONOCORE',spedizioni:2,colli:2,prezzo:28.88,iva:6.35,totale:35.23},
-    {cliente:'Roberto Tessuti e Biancheria di Spina Roberto',spedizioni:4,colli:4,prezzo:37.73,iva:8.30,totale:46.03},
-    {cliente:'CASEIFICIO AURORA SNC',spedizioni:7,colli:7,prezzo:68.80,iva:15.14,totale:83.94},
-    {cliente:'MV LAINO ACCESSORI SRL',spedizioni:7,colli:7,prezzo:71.89,iva:15.82,totale:87.71},
-    {cliente:'FIORENTINO ANNA',spedizioni:5,colli:5,prezzo:47.79,iva:10.51,totale:58.30},
-    {cliente:'FENIX HOME SRLS',spedizioni:739,colli:739,prezzo:4013.11,iva:882.88,totale:4895.99},
-    {cliente:'LUBRANO S.r.l',spedizioni:25,colli:25,prezzo:151.16,iva:33.26,totale:184.42},
-    {cliente:'MICROPADEL DI DANIEL D\'AMBROSIO',spedizioni:457,colli:457,prezzo:2353.95,iva:517.87,totale:2871.82},
-    {cliente:'MATHEUS ANDRE NUNES PEREIRA SILVA',spedizioni:15,colli:15,prezzo:134.63,iva:29.62,totale:164.25},
-    {cliente:'PLEA S.R.L.',spedizioni:11,colli:15,prezzo:207.16,iva:45.58,totale:252.74},
-    {cliente:'FARMACIA INTERNAZIONALE IRIS DIANA',spedizioni:649,colli:651,prezzo:2882.22,iva:634.09,totale:3516.31},
-    {cliente:'IAM CONSULTING S.r.l',spedizioni:347,colli:349,prezzo:2447.81,iva:538.52,totale:2986.33},
-    {cliente:'CSE FORMAZIONE SRL',spedizioni:47,colli:55,prezzo:471.73,iva:103.78,totale:575.51},
-    {cliente:'MEDINOVA srl',spedizioni:52,colli:53,prezzo:467.92,iva:102.94,totale:570.86},
-    {cliente:'MILANO CICLI S.R.L.',spedizioni:1,colli:1,prezzo:4.88,iva:1.07,totale:5.95},
-    {cliente:'STAR RC SRLS',spedizioni:32,colli:33,prezzo:239.04,iva:52.59,totale:291.63},
-    {cliente:'FESTA LAB S.R.L.',spedizioni:186,colli:450,prezzo:3159.99,iva:695.20,totale:3855.19},
-    {cliente:'DI STEFANO ALFREDO',spedizioni:32,colli:32,prezzo:1649.59,iva:362.91,totale:2012.50},
-    {cliente:'farmacia internazionale diana iris',spedizioni:606,colli:610,prezzo:2729.57,iva:600.51,totale:3330.08},
-    {cliente:'AUTOTRACK TECHNOLOGY SYSTEM SRL',spedizioni:59,colli:62,prezzo:674.82,iva:148.46,totale:823.28},
-    {cliente:'ACUSTICA BORRELLI S.R.L',spedizioni:5,colli:5,prezzo:26.50,iva:5.83,totale:32.33},
-    {cliente:'DI VICINO MARIA',spedizioni:192,colli:192,prezzo:2487.35,iva:547.22,totale:3034.57},
-    {cliente:'DESIDERI di Pinto Roberto',spedizioni:17,colli:22,prezzo:185.51,iva:40.81,totale:226.32},
-    {cliente:'R.M. SRL',spedizioni:221,colli:287,prezzo:2213.23,iva:486.91,totale:2700.14},
-    {cliente:'SANITALIA CARE SRL',spedizioni:78,colli:90,prezzo:525.49,iva:115.61,totale:641.10},
-    {cliente:'AZSTOCK SRLS',spedizioni:36,colli:51,prezzo:4714.88,iva:1037.27,totale:5752.15},
-    {cliente:'AVELIN SERVICE',spedizioni:125,colli:125,prezzo:1085.52,iva:238.81,totale:1324.33},
-    {cliente:'PROGETTO LUCE SRL',spedizioni:479,colli:481,prezzo:2332.66,iva:513.19,totale:2845.85},
-    {cliente:'BUSINESS ITALIA S.R.L.',spedizioni:25,colli:25,prezzo:196.64,iva:43.26,totale:239.90},
-    {cliente:'Marling srl MARIO SPATARELLA',spedizioni:245,colli:245,prezzo:1305.50,iva:287.21,totale:1592.71},
-    {cliente:'GUARINO SALVATORE',spedizioni:129,colli:129,prezzo:844.67,iva:185.83,totale:1030.50},
-    {cliente:'ELCOM DISTRIBUZIONE SRL',spedizioni:1109,colli:1198,prezzo:8599.05,iva:1891.79,totale:10490.84},
-    {cliente:'EFFECI STUDIO di Colaneri Fabrizio',spedizioni:43,colli:45,prezzo:267.08,iva:58.76,totale:325.84},
-    {cliente:'COLORI PARATI & DECORI DI RONGA RAFFAELE',spedizioni:124,colli:164,prezzo:1305.88,iva:287.29,totale:1593.17},
-    {cliente:'Affida Napoli di Napolano Gianni',spedizioni:7,colli:7,prezzo:62.50,iva:13.75,totale:76.25},
-    {cliente:'MESOTECH SRL',spedizioni:11,colli:11,prezzo:82.90,iva:18.24,totale:101.14},
-    {cliente:'Carlotta Pagano',spedizioni:275,colli:275,prezzo:1844.12,iva:405.71,totale:2249.83},
-    {cliente:'PFG INTERNATIONAL SRL',spedizioni:2,colli:2,prezzo:12.89,iva:2.84,totale:15.73},
-    {cliente:'LA ROCCA ANTONIETTA',spedizioni:80,colli:81,prezzo:657.14,iva:144.57,totale:801.71},
-    {cliente:'EASY MEDIA SOLUTIONS SRL',spedizioni:1752,colli:1752,prezzo:7111.96,iva:1564.63,totale:8676.59},
-    {cliente:'APRO SRL',spedizioni:92,colli:112,prezzo:1156.91,iva:254.52,totale:1411.43},
-    {cliente:'EXPERTSHOP DI MAURO GENNARO',spedizioni:388,colli:409,prezzo:2172.82,iva:478.02,totale:2650.84},
-    {cliente:'DIFFERENCE STORE',spedizioni:221,colli:222,prezzo:1091.21,iva:240.07,totale:1331.28},
-    {cliente:'NAPOLI HOME DESIGN SRL',spedizioni:40,colli:57,prezzo:443.79,iva:97.63,totale:541.42},
-    {cliente:'IL NIDO 2.ZERO',spedizioni:22,colli:23,prezzo:348.54,iva:76.68,totale:425.22},
-    {cliente:'AERRE GROUP Srls',spedizioni:52,colli:52,prezzo:275.64,iva:60.64,totale:336.28},
-    {cliente:'ELLEX SRLS',spedizioni:5,colli:5,prezzo:56.07,iva:12.34,totale:68.41},
-    {cliente:'CASEIFICIO PETRELLA SRL',spedizioni:18,colli:20,prezzo:183.22,iva:40.31,totale:223.53},
-    {cliente:'COSMETICI & MAKE UP di Zazzaro Eleonora',spedizioni:19,colli:51,prezzo:301.66,iva:66.37,totale:368.03},
-    {cliente:'DI TUTTO PER TUTTI',spedizioni:214,colli:214,prezzo:937.70,iva:206.29,totale:1143.99},
-    {cliente:'NUS COLLECTION S.R.L.',spedizioni:4,colli:4,prezzo:20.36,iva:4.48,totale:24.84},
-    {cliente:'LA BEVANDA DEL RE\' SRL',spedizioni:174,colli:190,prezzo:1507.89,iva:331.74,totale:1839.63},
-    {cliente:'OTTICA Cav LUIGI BUONO s.r.l',spedizioni:25,colli:25,prezzo:113.25,iva:24.92,totale:138.17},
-    {cliente:'Hard2Buff',spedizioni:244,colli:247,prezzo:1458.17,iva:320.80,totale:1778.97},
-    {cliente:'Pianeta Risparmio Gruppo Bralant',spedizioni:208,colli:248,prezzo:2883.16,iva:634.30,totale:3517.46},
-    {cliente:'NATUREPRO DI ANNUNZIATA MICHELE',spedizioni:71,colli:71,prezzo:413.48,iva:90.97,totale:504.45},
-    {cliente:'GALVANICA PARTENOPEA DEI F.LLI LANCIATO SRL',spedizioni:66,colli:72,prezzo:1578.84,iva:347.34,totale:1926.18},
-    {cliente:'BE ART Srls',spedizioni:406,colli:444,prezzo:2277.13,iva:500.97,totale:2778.10},
-    {cliente:'IORLANO SILVIO',spedizioni:1,colli:1,prezzo:26.04,iva:5.73,totale:31.77},
-    {cliente:'PLATFARM',spedizioni:31,colli:34,prezzo:209.47,iva:46.08,totale:255.55},
-    {cliente:'GRACE CREATIVE di Grazia Frisia Esposito',spedizioni:3,colli:3,prezzo:25.83,iva:5.68,totale:31.51},
-    {cliente:'GM GROUP SRL',spedizioni:19,colli:28,prezzo:215.11,iva:47.32,totale:262.43},
-    {cliente:'PHOTO FACTORY di Secondiano Vergara',spedizioni:263,colli:263,prezzo:1276.74,iva:280.88,totale:1557.62},
-    {cliente:'DCG DISTRIBUZIONE SRL',spedizioni:3,colli:3,prezzo:13.86,iva:3.05,totale:16.91},
-    {cliente:'EMMEBI DI Mauro Baratto',spedizioni:170,colli:171,prezzo:985.52,iva:216.81,totale:1202.33},
-    {cliente:'MARINO ANNA SRL',spedizioni:31,colli:31,prezzo:159.66,iva:35.13,totale:194.79},
-    {cliente:'MONTECARLO CLUB SRL',spedizioni:62,colli:62,prezzo:330.26,iva:72.66,totale:402.92},
-    {cliente:'AT GROUP srls',spedizioni:120,colli:120,prezzo:560.00,iva:123.20,totale:683.20},
-    {cliente:'ECLISSI DI VERGARA ANGELINA',spedizioni:10,colli:16,prezzo:244.43,iva:53.77,totale:298.20},
-    {cliente:'PURO PET',spedizioni:33,colli:33,prezzo:229.24,iva:50.43,totale:279.67},
-    {cliente:'SEISETA SRL',spedizioni:348,colli:364,prezzo:2584.10,iva:568.50,totale:3152.60},
-    {cliente:'TO BUSINESS SRLS',spedizioni:42,colli:42,prezzo:201.96,iva:44.43,totale:246.39},
-    {cliente:'EXPRESS PARTENOPEO',spedizioni:1,colli:1,prezzo:6.30,iva:1.39,totale:7.69},
-    {cliente:'DBL COMPANY SRL',spedizioni:11,colli:11,prezzo:84.98,iva:18.70,totale:103.68},
-    {cliente:'LA GELATIERA DOLCE SRL',spedizioni:443,colli:465,prezzo:2162.35,iva:475.72,totale:2638.07},
-    {cliente:'MATTIA INFUSINO',spedizioni:26,colli:30,prezzo:152.11,iva:33.46,totale:185.57},
-    {cliente:'JSC SRLS',spedizioni:3,colli:3,prezzo:19.20,iva:4.22,totale:23.42},
-    {cliente:'COSTRUISCI E ARREDA S.R.L.',spedizioni:6,colli:6,prezzo:38.42,iva:8.45,totale:46.87},
-    {cliente:'YANG LINLIN',spedizioni:5,colli:5,prezzo:27.28,iva:6.00,totale:33.28},
-    {cliente:'MAR RECREO S.R.L.',spedizioni:3,colli:3,prezzo:21.78,iva:4.79,totale:26.57},
-    {cliente:'ARIEL (P)',spedizioni:56,colli:73,prezzo:984.74,iva:216.64,totale:1201.38},
-    {cliente:'OIM MERCHANDISING SRL',spedizioni:196,colli:206,prezzo:1075.77,iva:236.67,totale:1312.44},
-    {cliente:'GVCTEX SNC DI BORRELLI V. & G.',spedizioni:3,colli:3,prezzo:24.23,iva:5.33,totale:29.56},
-    {cliente:'ACE OF FOOD & DRINK SRLS',spedizioni:55,colli:55,prezzo:397.75,iva:87.51,totale:485.26},
-    {cliente:'MANSFIELD S.R.L',spedizioni:25,colli:33,prezzo:177.68,iva:39.09,totale:216.77},
-    {cliente:'ELCOM-DISTRIBUZIONE srl',spedizioni:192,colli:204,prezzo:1650.95,iva:363.21,totale:2014.16},
-    {cliente:'AGAM DI PAGNOZZI GENNARO',spedizioni:4,colli:4,prezzo:83.73,iva:18.42,totale:102.15},
-    {cliente:'Farmacia La Schiana Dott Alessandro Pitton',spedizioni:87,colli:87,prezzo:362.06,iva:79.65,totale:441.71}
-  ],
-  'mar-2026': [
-    {cliente:'QUICK MARANO',spedizioni:14,colli:14,prezzo:64.73,iva:14.24,totale:78.97},
-    {cliente:'QUICK NAPOLI',spedizioni:45,colli:46,prezzo:182.05,iva:40.05,totale:222.10},
-    {cliente:'17 LOVE',spedizioni:161,colli:161,prezzo:1045.50,iva:230.01,totale:1275.51},
-    {cliente:'FUTURA HOSPITAL sas di Ciro Carandente',spedizioni:105,colli:114,prezzo:752.66,iva:165.59,totale:918.25},
-    {cliente:'PHS GROUP SRL',spedizioni:14,colli:14,prezzo:97.30,iva:21.41,totale:118.71},
-    {cliente:'EAGLE SRLS',spedizioni:51,colli:51,prezzo:276.38,iva:60.80,totale:337.18},
-    {cliente:'ALL PRINTS DI CARMINE LA MAESTRA',spedizioni:49,colli:49,prezzo:311.94,iva:68.63,totale:380.57},
-    {cliente:'ARINANI di ARIANNA BORZACCHELLI',spedizioni:86,colli:86,prezzo:501.53,iva:110.34,totale:611.87},
-    {cliente:'NAOMI DI MAURO',spedizioni:11,colli:11,prezzo:86.68,iva:19.07,totale:105.75},
-    {cliente:'F.P.K. RACING KART',spedizioni:21,colli:21,prezzo:216.38,iva:47.60,totale:263.98},
-    {cliente:'FERRAZZOLA CLAUDIA',spedizioni:222,colli:222,prezzo:1470.97,iva:323.61,totale:1794.58},
-    {cliente:'BABY BIRBA',spedizioni:17,colli:17,prezzo:120.67,iva:26.55,totale:147.22},
-    {cliente:'BEAUTY SERVICE SAS',spedizioni:21,colli:37,prezzo:300.42,iva:66.09,totale:366.51},
-    {cliente:'TEINA ADAM SAS',spedizioni:92,colli:111,prezzo:754.54,iva:166.00,totale:920.54},
-    {cliente:'4EVER SRL',spedizioni:24,colli:25,prezzo:176.63,iva:38.86,totale:215.49},
-    {cliente:'Innovation & Networking SRL',spedizioni:46,colli:46,prezzo:331.30,iva:72.89,totale:404.19},
-    {cliente:'EDIEMME S.R.L.',spedizioni:899,colli:993,prezzo:4835.55,iva:1063.82,totale:5899.37},
-    {cliente:'EUROFFICE S.R.L.',spedizioni:79,colli:79,prezzo:675.23,iva:148.55,totale:823.78},
-    {cliente:'BUON RIPOSO MATERASSI',spedizioni:163,colli:174,prezzo:1410.39,iva:310.29,totale:1720.68},
-    {cliente:'frau francesco pianese srl',spedizioni:1,colli:1,prezzo:14.45,iva:3.18,totale:17.63},
-    {cliente:'ERREVITRADE',spedizioni:245,colli:246,prezzo:1381.87,iva:304.01,totale:1685.88},
-    {cliente:'Vinicola Fior di Vino sas di De Liso',spedizioni:2,colli:6,prezzo:33.60,iva:7.39,totale:40.99},
-    {cliente:'MI.RA. s.r.l.',spedizioni:28,colli:28,prezzo:157.90,iva:34.74,totale:192.64},
-    {cliente:'FERRAMENTA DE ROSA di Florio Ciro',spedizioni:26,colli:26,prezzo:402.33,iva:88.51,totale:490.84},
-    {cliente:'BIO SERVICE S.R.L.',spedizioni:191,colli:224,prezzo:1399.24,iva:307.83,totale:1707.07},
-    {cliente:'G-SPOT SRLS',spedizioni:6,colli:21,prezzo:72.35,iva:15.92,totale:88.27},
-    {cliente:'DE ROSA SRL',spedizioni:1218,colli:1235,prezzo:5223.47,iva:1149.16,totale:6372.63},
-    {cliente:'CAFIERO LUIGI',spedizioni:12,colli:12,prezzo:107.26,iva:23.60,totale:130.86},
-    {cliente:'Fava di Cacao srl',spedizioni:3,colli:3,prezzo:51.15,iva:11.25,totale:62.40},
-    {cliente:'Leonardo srl',spedizioni:80,colli:103,prezzo:738.86,iva:162.55,totale:901.41},
-    {cliente:'ORO BIANCO CREAZIONI ARENA',spedizioni:5,colli:6,prezzo:66.89,iva:14.72,totale:81.61},
-    {cliente:'SATURA EDITRICE SRL',spedizioni:27,colli:27,prezzo:190.60,iva:41.93,totale:232.53},
-    {cliente:'DE PEPPO S.R.L.',spedizioni:7,colli:7,prezzo:75.78,iva:16.67,totale:92.45},
-    {cliente:'DISPLAY SRL',spedizioni:9,colli:10,prezzo:147.55,iva:32.46,totale:180.01},
-    {cliente:'FUSCO FULVIO & C. S.R.L.',spedizioni:2,colli:2,prezzo:11.22,iva:2.47,totale:13.69},
-    {cliente:'SIERVO S.R.L.',spedizioni:83,colli:97,prezzo:845.73,iva:186.06,totale:1031.79},
-    {cliente:'ARIEL ITALIA SRLS',spedizioni:80,colli:106,prezzo:1293.18,iva:284.50,totale:1577.68},
-    {cliente:'GIFA SRL',spedizioni:346,colli:401,prezzo:2019.57,iva:444.31,totale:2463.88},
-    {cliente:'BUDELLA D.O.C. S.r.l di Varlese Stefano',spedizioni:14,colli:23,prezzo:185.82,iva:40.88,totale:226.70},
-    {cliente:'ANGELO DE ROSA',spedizioni:66,colli:66,prezzo:490.91,iva:108.00,totale:598.91},
-    {cliente:'I.B.A di Varlese Giuseppe srl',spedizioni:1,colli:1,prezzo:6.39,iva:1.41,totale:7.80},
-    {cliente:'SWEET WORLD DI BORRELLI AGNESE',spedizioni:2,colli:3,prezzo:203.76,iva:44.83,totale:248.59},
-    {cliente:'MILA CAGGIANO',spedizioni:95,colli:95,prezzo:745.21,iva:163.95,totale:909.16},
-    {cliente:'GM MEDICA',spedizioni:22,colli:24,prezzo:175.55,iva:38.62,totale:214.17},
-    {cliente:'Adriano Cammisa Legalized',spedizioni:3,colli:3,prezzo:39.12,iva:8.61,totale:47.73},
-    {cliente:'CICLI PUZONE Srl',spedizioni:121,colli:121,prezzo:1094.64,iva:240.82,totale:1335.46},
-    {cliente:'Audio Point di Pinto Luca',spedizioni:5,colli:5,prezzo:34.75,iva:7.65,totale:42.40},
-    {cliente:'CA.FI.MI. GROUP SRL',spedizioni:747,colli:752,prezzo:4736.83,iva:1042.10,totale:5778.93},
-    {cliente:'Boemio Bike Lab',spedizioni:1,colli:1,prezzo:5.78,iva:1.27,totale:7.05},
-    {cliente:'R-Style',spedizioni:114,colli:114,prezzo:726.42,iva:159.81,totale:886.23},
-    {cliente:'FUMETTI E GADGET VOMERO',spedizioni:507,colli:507,prezzo:3519.26,iva:774.24,totale:4293.50},
-    {cliente:'Littleamericana di Ferraro Antonella',spedizioni:82,colli:87,prezzo:504.57,iva:111.01,totale:615.58},
-    {cliente:'FABRIZIO LATTANZI',spedizioni:2,colli:2,prezzo:10.30,iva:2.27,totale:12.57},
-    {cliente:'TANIASHOP - ESPOSITO GAETANA',spedizioni:1572,colli:1607,prezzo:8746.85,iva:1924.31,totale:10671.16},
-    {cliente:'MAREPOINT di Antonio Alberto',spedizioni:40,colli:48,prezzo:368.16,iva:81.00,totale:449.16},
-    {cliente:'VASSURA SRL',spedizioni:40,colli:40,prezzo:238.57,iva:52.49,totale:291.06},
-    {cliente:'BEAUTY TOP s.r.l.',spedizioni:16,colli:24,prezzo:166.93,iva:36.72,totale:203.65},
-    {cliente:'ABC FLOOR DESIGNER SRL',spedizioni:4,colli:5,prezzo:102.55,iva:22.56,totale:125.11},
-    {cliente:'DITTA MASSIMO VALENTINO S.R.L.',spedizioni:5,colli:5,prezzo:39.89,iva:8.78,totale:48.67},
-    {cliente:'Dipa srl',spedizioni:91,colli:101,prezzo:713.79,iva:157.03,totale:870.82},
-    {cliente:'081 OFFICE & SUPPLIES SRL',spedizioni:1036,colli:1036,prezzo:4768.30,iva:1049.03,totale:5817.33},
-    {cliente:'VANITA\' DITTA DI AUDINO STEFANO',spedizioni:4,colli:4,prezzo:26.75,iva:5.89,totale:32.64},
-    {cliente:'EVG STORE',spedizioni:84,colli:84,prezzo:334.06,iva:73.49,totale:407.55},
-    {cliente:'IDROSANITARIA CIVITAL SRL',spedizioni:159,colli:159,prezzo:794.22,iva:174.73,totale:968.95},
-    {cliente:'DELTA MEDICAL STORE SRLS',spedizioni:1,colli:1,prezzo:7.08,iva:1.56,totale:8.64},
-    {cliente:'ZETA CARPET di Cinque Federica',spedizioni:12,colli:12,prezzo:79.63,iva:17.52,totale:97.15},
-    {cliente:'2M S.R.L.',spedizioni:60,colli:70,prezzo:376.10,iva:82.74,totale:458.84},
-    {cliente:'TC S.R.L. Taverna Colauri',spedizioni:22,colli:22,prezzo:141.68,iva:31.17,totale:172.85},
-    {cliente:'ANTHEA GIOIELLI DI CIPOLLETTA VALERIO',spedizioni:105,colli:105,prezzo:521.63,iva:114.76,totale:636.39},
-    {cliente:'MY GARDEN SRL UNIPERSONALE',spedizioni:20,colli:25,prezzo:344.72,iva:75.84,totale:420.56},
-    {cliente:'SPIRITUAL SRL',spedizioni:4272,colli:4276,prezzo:19834.10,iva:4363.50,totale:24197.60},
-    {cliente:'LUISA BUONOCORE',spedizioni:6,colli:6,prezzo:106.86,iva:23.51,totale:130.37},
-    {cliente:'Roberto Tessuti e Biancheria di Spina Roberto',spedizioni:12,colli:12,prezzo:115.89,iva:25.50,totale:141.39},
-    {cliente:'CASEIFICIO AURORA SNC',spedizioni:10,colli:11,prezzo:109.98,iva:24.20,totale:134.18},
-    {cliente:'MV LAINO ACCESSORI SRL',spedizioni:4,colli:4,prezzo:25.48,iva:5.61,totale:31.09},
-    {cliente:'FIORENTINO ANNA',spedizioni:6,colli:6,prezzo:78.76,iva:17.33,totale:96.09},
-    {cliente:'FENIX HOME SRLS',spedizioni:859,colli:859,prezzo:4686.61,iva:1031.05,totale:5717.66},
-    {cliente:'LUBRANO S.r.l',spedizioni:34,colli:34,prezzo:211.58,iva:46.55,totale:258.13},
-    {cliente:'MICROPADEL DI DANIEL D\'AMBROSIO',spedizioni:511,colli:511,prezzo:2592.53,iva:570.36,totale:3162.89},
-    {cliente:'MATHEUS ANDRE NUNES PEREIRA SILVA',spedizioni:2,colli:2,prezzo:18.63,iva:4.10,totale:22.73},
-    {cliente:'PLEA S.R.L.',spedizioni:13,colli:20,prezzo:200.67,iva:44.15,totale:244.82},
-    {cliente:'DRINK UP S.R.L.',spedizioni:4,colli:4,prezzo:77.15,iva:16.97,totale:94.12},
-    {cliente:'FARMACIA INTERNAZIONALE IRIS DIANA',spedizioni:1105,colli:1107,prezzo:4971.21,iva:1093.67,totale:6064.88},
-    {cliente:'IAM CONSULTING S.r.l',spedizioni:386,colli:386,prezzo:2746.28,iva:604.18,totale:3350.46},
-    {cliente:'CSE FORMAZIONE SRL',spedizioni:36,colli:40,prezzo:326.76,iva:71.89,totale:398.65},
-    {cliente:'MEDINOVA srl',spedizioni:56,colli:58,prezzo:599.14,iva:131.81,totale:730.95},
-    {cliente:'MILANO CICLI S.R.L.',spedizioni:4,colli:4,prezzo:43.36,iva:9.54,totale:52.90},
-    {cliente:'STAR RC SRLS',spedizioni:49,colli:51,prezzo:369.65,iva:81.32,totale:450.97},
-    {cliente:'FESTA LAB S.R.L.',spedizioni:247,colli:505,prezzo:3887.40,iva:855.23,totale:4742.63},
-    {cliente:'DI STEFANO ALFREDO',spedizioni:47,colli:47,prezzo:1911.89,iva:420.62,totale:2332.51},
-    {cliente:'farmacia internazionale diana iris',spedizioni:856,colli:858,prezzo:3866.96,iva:850.73,totale:4717.69},
-    {cliente:'AUTOTRACK TECHNOLOGY SYSTEM SRL',spedizioni:69,colli:73,prezzo:751.16,iva:165.26,totale:916.42},
-    {cliente:'ACUSTICA BORRELLI S.R.L',spedizioni:5,colli:5,prezzo:26.50,iva:5.83,totale:32.33},
-    {cliente:'DI VICINO MARIA',spedizioni:212,colli:212,prezzo:3041.09,iva:669.04,totale:3710.13},
-    {cliente:'DESIDERI di Pinto Roberto',spedizioni:21,colli:23,prezzo:190.50,iva:41.91,totale:232.41},
-    {cliente:'R.M. SRL',spedizioni:258,colli:406,prezzo:3961.89,iva:871.62,totale:4833.51},
-    {cliente:'SANITALIA CARE SRL',spedizioni:90,colli:104,prezzo:550.99,iva:121.22,totale:672.21},
-    {cliente:'AZSTOCK SRLS',spedizioni:85,colli:128,prezzo:12094.05,iva:2660.69,totale:14754.74},
-    {cliente:'AVELIN SERVICE',spedizioni:106,colli:106,prezzo:955.57,iva:210.23,totale:1165.80},
-    {cliente:'PROGETTO LUCE SRL',spedizioni:552,colli:552,prezzo:2628.35,iva:578.24,totale:3206.59},
-    {cliente:'BUSINESS ITALIA S.R.L.',spedizioni:46,colli:46,prezzo:398.75,iva:87.73,totale:486.48},
-    {cliente:'Marling srl MARIO SPATARELLA',spedizioni:239,colli:239,prezzo:1239.70,iva:272.73,totale:1512.43},
-    {cliente:'GUARINO SALVATORE',spedizioni:99,colli:104,prezzo:646.58,iva:142.25,totale:788.83},
-    {cliente:'LPM di Liverziani Barbara',spedizioni:4,colli:4,prezzo:44.36,iva:9.76,totale:54.12},
-    {cliente:'ELCOM DISTRIBUZIONE SRL',spedizioni:1269,colli:1301,prezzo:8666.20,iva:1906.56,totale:10572.76},
-    {cliente:'EFFECI STUDIO di Colaneri Fabrizio',spedizioni:47,colli:49,prezzo:335.28,iva:73.76,totale:409.04},
-    {cliente:'REALTECH S.R.L.S.',spedizioni:5,colli:5,prezzo:33.06,iva:7.27,totale:40.33},
-    {cliente:'CU-TEST s.r.l.',spedizioni:1,colli:11,prezzo:75.53,iva:16.62,totale:92.15},
-    {cliente:'COLORI PARATI & DECORI DI RONGA RAFFAELE',spedizioni:102,colli:130,prezzo:1118.46,iva:246.06,totale:1364.52},
-    {cliente:'Affida Napoli di Napolano Gianni',spedizioni:3,colli:3,prezzo:22.36,iva:4.92,totale:27.28},
-    {cliente:'MESOTECH SRL',spedizioni:29,colli:33,prezzo:252.30,iva:55.51,totale:307.81},
-    {cliente:'TESONE MOTORS SRLS',spedizioni:192,colli:192,prezzo:735.80,iva:161.88,totale:897.68},
-    {cliente:'Carlotta Pagano',spedizioni:225,colli:225,prezzo:1591.02,iva:350.02,totale:1941.04},
-    {cliente:'PFG INTERNATIONAL SRL',spedizioni:4,colli:4,prezzo:65.25,iva:14.36,totale:79.61},
-    {cliente:'LA ROCCA ANTONIETTA',spedizioni:79,colli:81,prezzo:705.71,iva:155.26,totale:860.97},
-    {cliente:'EASY MEDIA SOLUTIONS SRL',spedizioni:1535,colli:1535,prezzo:6308.84,iva:1387.94,totale:7696.78},
-    {cliente:'APRO SRL',spedizioni:50,colli:68,prezzo:698.97,iva:153.77,totale:852.74},
-    {cliente:'EXPERTSHOP DI MAURO GENNARO',spedizioni:652,colli:737,prezzo:3534.98,iva:777.70,totale:4312.68},
-    {cliente:'DIFFERENCE STORE',spedizioni:333,colli:333,prezzo:1567.17,iva:344.78,totale:1911.95},
-    {cliente:'NAPOLI HOME DESIGN SRL',spedizioni:40,colli:65,prezzo:575.87,iva:126.69,totale:702.56},
-    {cliente:'IL NIDO 2.ZERO',spedizioni:29,colli:33,prezzo:381.52,iva:83.93,totale:465.45},
-    {cliente:'AERRE GROUP Srls',spedizioni:57,colli:58,prezzo:332.06,iva:73.05,totale:405.11},
-    {cliente:'ELLEX SRLS',spedizioni:4,colli:4,prezzo:42.18,iva:9.28,totale:51.46},
-    {cliente:'CASEIFICIO PETRELLA SRL',spedizioni:10,colli:13,prezzo:105.43,iva:23.19,totale:128.62},
-    {cliente:'COSMETICI & MAKE UP di Zazzaro Eleonora',spedizioni:3,colli:16,prezzo:49.63,iva:10.92,totale:60.55},
-    {cliente:'DI TUTTO PER TUTTI',spedizioni:305,colli:305,prezzo:1306.80,iva:287.50,totale:1594.30},
-    {cliente:'NUS COLLECTION S.R.L.',spedizioni:2,colli:2,prezzo:10.18,iva:2.24,totale:12.42},
-    {cliente:'LA BEVANDA DEL RE\' SRL',spedizioni:49,colli:52,prezzo:351.65,iva:77.36,totale:429.01},
-    {cliente:'OTTICA Cav LUIGI BUONO s.r.l',spedizioni:24,colli:24,prezzo:109.84,iva:24.16,totale:134.00},
-    {cliente:'Hard2Buff',spedizioni:195,colli:200,prezzo:1938.43,iva:426.45,totale:2364.88},
-    {cliente:'Pianeta Risparmio Gruppo Bralant',spedizioni:283,colli:311,prezzo:3613.40,iva:794.95,totale:4408.35},
-    {cliente:'NATUREPRO DI ANNUNZIATA MICHELE',spedizioni:219,colli:219,prezzo:1153.09,iva:253.68,totale:1406.77},
-    {cliente:'GALVANICA PARTENOPEA DEI F.LLI LANCIATO SRL',spedizioni:66,colli:71,prezzo:1319.47,iva:290.28,totale:1609.75},
-    {cliente:'BE ART Srls',spedizioni:458,colli:499,prezzo:2579.71,iva:567.54,totale:3147.25},
-    {cliente:'IORLANO SILVIO',spedizioni:5,colli:5,prezzo:65.77,iva:14.47,totale:80.24},
-    {cliente:'PLATFARM',spedizioni:51,colli:56,prezzo:350.00,iva:77.00,totale:427.00},
-    {cliente:'GRACE CREATIVE di Grazia Frisia Esposito',spedizioni:19,colli:20,prezzo:173.84,iva:38.24,totale:212.08},
-    {cliente:'GM GROUP SRL',spedizioni:18,colli:22,prezzo:177.97,iva:39.15,totale:217.12},
-    {cliente:'PHOTO FACTORY di Secondiano Vergara',spedizioni:290,colli:290,prezzo:1396.99,iva:307.34,totale:1704.33},
-    {cliente:'DCG DISTRIBUZIONE SRL',spedizioni:19,colli:20,prezzo:90.94,iva:20.01,totale:110.95},
-    {cliente:'EMMEBI DI Mauro Baratto',spedizioni:336,colli:336,prezzo:1903.91,iva:418.86,totale:2322.77},
-    {cliente:'MARINO ANNA SRL',spedizioni:30,colli:30,prezzo:154.52,iva:33.99,totale:188.51},
-    {cliente:'MONTECARLO CLUB SRL',spedizioni:77,colli:77,prezzo:380.64,iva:83.74,totale:464.38},
-    {cliente:'AT GROUP srls',spedizioni:16,colli:16,prezzo:76.50,iva:16.83,totale:93.33},
-    {cliente:'Markotex Group srl',spedizioni:265,colli:270,prezzo:1520.88,iva:334.59,totale:1855.47},
-    {cliente:'ECLISSI DI VERGARA ANGELINA',spedizioni:12,colli:16,prezzo:147.12,iva:32.37,totale:179.49},
-    {cliente:'PURO PET',spedizioni:53,colli:53,prezzo:276.75,iva:60.89,totale:337.64},
-    {cliente:'SEISETA SRL',spedizioni:414,colli:436,prezzo:3203.02,iva:704.66,totale:3907.68},
-    {cliente:'TO BUSINESS SRLS',spedizioni:39,colli:39,prezzo:192.60,iva:42.37,totale:234.97},
-    {cliente:'DBL COMPANY SRL',spedizioni:8,colli:8,prezzo:62.55,iva:13.76,totale:76.31},
-    {cliente:'LA GELATIERA DOLCE SRL',spedizioni:5301,colli:5838,prezzo:25519.37,iva:5614.26,totale:31133.63},
-    {cliente:'MATTIA INFUSINO',spedizioni:34,colli:39,prezzo:254.02,iva:55.88,totale:309.90},
-    {cliente:'JSC SRLS',spedizioni:4,colli:4,prezzo:29.21,iva:6.43,totale:35.64},
-    {cliente:'COSTRUISCI E ARREDA S.R.L.',spedizioni:7,colli:7,prezzo:300.58,iva:66.13,totale:366.71},
-    {cliente:'YANG LINLIN',spedizioni:1,colli:1,prezzo:5.32,iva:1.17,totale:6.49},
-    {cliente:'MAR RECREO S.R.L.',spedizioni:34,colli:34,prezzo:290.22,iva:63.85,totale:354.07},
-    {cliente:'ARIEL (P)',spedizioni:78,colli:120,prezzo:1732.01,iva:381.04,totale:2113.05},
-    {cliente:'OIM MERCHANDISING SRL',spedizioni:393,colli:394,prezzo:1938.27,iva:426.42,totale:2364.69},
-    {cliente:'OLTRE IL MERCHANDISING SRL',spedizioni:5,colli:12,prezzo:140.30,iva:30.87,totale:171.17},
-    {cliente:'ACE OF FOOD & DRINK SRLS',spedizioni:79,colli:79,prezzo:498.35,iva:109.64,totale:607.99},
-    {cliente:'MANSFIELD S.R.L',spedizioni:47,colli:61,prezzo:366.36,iva:80.60,totale:446.96},
-    {cliente:'ELCOM-DISTRIBUZIONE srl',spedizioni:246,colli:256,prezzo:2339.69,iva:514.73,totale:2854.42},
-    {cliente:'Farmacia La Schiana Dott Alessandro Pitton',spedizioni:441,colli:441,prezzo:1890.02,iva:415.80,totale:2305.82},
-    {cliente:'IL MONDO DELLE API DI GUIDO VINCENZO ROBERTO',spedizioni:8,colli:8,prezzo:46.62,iva:10.26,totale:56.88},
-    {cliente:'LUKA LED SRL',spedizioni:64,colli:87,prezzo:364.72,iva:80.24,totale:444.96},
-    {cliente:'CASDIT GROUP S.R.L.',spedizioni:287,colli:351,prezzo:1963.87,iva:432.05,totale:2395.92},
-    {cliente:'GENTILE ANNA',spedizioni:10,colli:10,prezzo:48.97,iva:10.77,totale:59.74},
-    {cliente:'MOI CHERI Srls',spedizioni:137,colli:137,prezzo:553.66,iva:121.81,totale:675.47},
-    {cliente:'NEW TIME di Nebbia Rosario',spedizioni:222,colli:224,prezzo:912.78,iva:200.81,totale:1113.59},
-    {cliente:'MARRONE S.R.L.',spedizioni:129,colli:143,prezzo:843.07,iva:185.48,totale:1028.55}
-  ]
-};
-
-
-let spedizioniChart = null;
-let spedSortCol = 'prA';
-let spedSortDir = -1; // -1 = desc, 1 = asc
-
-function spedSort(col) {
-  if (spedSortCol === col) { spedSortDir *= -1; }
-  else { spedSortCol = col; spedSortDir = col === 'nome' ? 1 : -1; }
-  renderSpedizioni();
-}
-
-async function exportSpedizioniPDF() {
-  const meseA = document.getElementById('sped-mese-a')?.value || '';
-  const meseB = document.getElementById('sped-mese-b')?.value || '';
-  const tbody = document.getElementById('sped-table-body');
-  if (!tbody || !tbody.children.length) { alert('Nessun dato da esportare.'); return; }
-
-  // Load jsPDF
-  if (!window.jspdf) {
-    await new Promise((res, rej) => {
-      const s = document.createElement('script');
-      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
-      s.onload = res; s.onerror = rej;
-      document.head.appendChild(s);
-    });
-    await new Promise((res, rej) => {
-      const s = document.createElement('script');
-      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js';
-      s.onload = res; s.onerror = rej;
-      document.head.appendChild(s);
-    });
-  }
-
-  const { jsPDF } = window.jspdf;
-  const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-
-  // Header
-  doc.setFillColor(30, 35, 50);
-  doc.rect(0, 0, 297, 22, 'F');
-  doc.setTextColor(255, 255, 255);
-  doc.setFontSize(14);
-  doc.setFont('helvetica', 'bold');
-  doc.text('QUICK S.R.L. — Analisi Spedizioni', 14, 10);
-  doc.setFontSize(9);
-  doc.setFont('helvetica', 'normal');
-  const subtitle = meseB ? `Confronto ${meseA} vs ${meseB}` : `Mese: ${meseA}`;
-  doc.text(subtitle, 14, 17);
-  doc.text('Generato il ' + new Date().toLocaleDateString('it-IT', {day:'2-digit',month:'2-digit',year:'numeric', hour:'2-digit', minute:'2-digit'}), 230, 17);
-
-  // Build table data from current rendered rows
-  const headers = [];
-  document.querySelectorAll('#sped-table thead th').forEach(th => {
-    headers.push(th.innerText.replace(/[↓↑⇅]/g,'').trim());
-  });
-
-  const rows = [];
-  Array.from(tbody.querySelectorAll('tr')).forEach(tr => {
-    const cells = Array.from(tr.querySelectorAll('td')).map(td => td.innerText.trim());
-    rows.push(cells);
-  });
-
-  // KPI summary row
-  const totA = (document.getElementById('sped-kpi-fatturato')?.textContent || '').replace('€ ','');
-  const totSpedA = document.getElementById('sped-kpi-spedizioni')?.textContent || '';
-
-  doc.autoTable({
-    startY: 26,
-    head: [headers],
-    body: rows,
-    styles: { fontSize: 8, cellPadding: 2.5, textColor: [220, 220, 220], fillColor: [22, 27, 42] },
-    headStyles: { fillColor: [40, 50, 80], textColor: [255,255,255], fontStyle: 'bold', fontSize: 8 },
-    alternateRowStyles: { fillColor: [28, 34, 52] },
-    columnStyles: {
-      0: { cellWidth: 70 },
-      1: { halign: 'right' },
-      2: { halign: 'right' },
-      3: { halign: 'right' },
-      4: { halign: 'right' },
-      5: { halign: 'right' },
-      6: { halign: 'right' },
-    },
-    didParseCell: (data) => {
-      if (data.section === 'body') {
-        const txt = data.cell.raw || '';
-        if (txt.includes('+') && data.column.index >= 5) data.cell.styles.textColor = [80, 200, 120];
-        if (txt.includes('-') && data.column.index >= 5 && !txt.startsWith('—')) data.cell.styles.textColor = [255, 90, 90];
-      }
-    },
-    margin: { left: 14, right: 14 },
-  });
-
-  // Footer
-  const pageCount = doc.internal.getNumberOfPages();
-  for (let i = 1; i <= pageCount; i++) {
-    doc.setPage(i);
-    doc.setFontSize(8);
-    doc.setTextColor(120,120,140);
-    doc.text(`Pagina ${i} di ${pageCount}`, 14, doc.internal.pageSize.height - 6);
-    doc.text('QUICK S.R.L. — CRM Pro', 230, doc.internal.pageSize.height - 6);
-  }
-
-  doc.save(`spedizioni_${meseA}${meseB ? '_vs_' + meseB : ''}.pdf`);
-}
-
-// Load from localStorage on startup, fallback to preloaded data
-(function() {
-  try {
-    const saved = localStorage.getItem('crm_spedizioni');
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      // Merge any missing months from preloaded data
-      for (const m in SPED_PRELOADED) {
-        if (!parsed[m]) parsed[m] = SPED_PRELOADED[m];
-      }
-      spedizioniData = parsed;
-      localStorage.setItem('crm_spedizioni', JSON.stringify(spedizioniData));
-    } else {
-      spedizioniData = JSON.parse(JSON.stringify(SPED_PRELOADED));
-      localStorage.setItem('crm_spedizioni', JSON.stringify(spedizioniData));
-    }
-  } catch(e) {
-    spedizioniData = JSON.parse(JSON.stringify(SPED_PRELOADED));
-  }
-})();
-
-function saveSpedizioniData() {
-  try { localStorage.setItem('crm_spedizioni', JSON.stringify(spedizioniData)); } catch(e) {}
-}
-
-function clearSpedizioniData() {
-  if (!confirm('Cancellare tutti i dati spedizioni importati?')) return;
-  spedizioniData = {};
-  saveSpedizioniData();
-  renderSpedizioni();
-}
-
-async function importSpedizioniPDF(input) {
-  const files = Array.from(input.files);
-  if (!files.length) return;
-  input.value = '';
-
-  // Load PDF.js from CDN
-  if (!window.pdfjsLib) {
-    await new Promise((res, rej) => {
-      const s = document.createElement('script');
-      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
-      s.onload = res; s.onerror = rej;
-      document.head.appendChild(s);
-    });
-    window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-  }
-
-  for (const file of files) {
-    try {
-      const arrayBuffer = await file.arrayBuffer();
-      const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-      let fullText = '';
-      for (let i = 1; i <= pdf.numPages; i++) {
-        const page = await pdf.getPage(i);
-        const content = await page.getTextContent();
-        fullText += content.items.map(it => it.str).join(' ') + '\n';
-      }
-      const parsed = parseSpedizioniText(fullText, file.name);
-      if (parsed) {
-        spedizioniData[parsed.mese] = parsed.righe;
-        saveSpedizioniData();
-      } else {
-        alert('Non riesco a leggere il file: ' + file.name + '\nAssicurati che sia un report spedizioni valido.');
-      }
-    } catch(e) {
-      console.error('PDF parse error:', e);
-      alert('Errore leggendo: ' + file.name);
-    }
-  }
-  renderSpedizioni();
-}
-
-function parseSpedizioniText(text, filename) {
-  // Extract date range from text e.g. "01/02/2026 12:00 am - 28/02/2026"
-  const dateMatch = text.match(/(\d{2})\/(\d{2})\/(\d{4})\s*12:00\s*am\s*-\s*\d{2}\/(\d{2})\/(\d{4})/i);
-  let mese = '';
-  const mesiNomi = ['','gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
-  if (dateMatch) {
-    const m = parseInt(dateMatch[2]);
-    const y = dateMatch[3];
-    mese = mesiNomi[m] + '-' + y;
-  } else {
-    // fallback: use filename
-    mese = filename.replace('.pdf','').replace(/[^a-zA-Z0-9_-]/g,'_').slice(0,20);
-  }
-
-  // Parse rows: we look for lines with pattern: NAME  number number  €price  €price  €price
-  // The text is linearized, so we need a smart regex
-  // Pattern: series of words (client name) followed by 2 integers and 3 currency values
-  const righe = [];
-  // Normalize: remove thousands separator dots in numbers like 1.234,56 → handle both
-  const normalized = text.replace(/€/g, ' ').replace(/\s+/g, ' ');
-
-  // Match: client name (letters/spaces/special) then 5 numbers (spedizioni colli prezzo iva totale)
-  // We'll scan word by word
-  const tokens = normalized.split(' ').filter(t => t.trim());
-  let i = 0;
-  while (i < tokens.length) {
-    // Try to find a sequence: [name words...] [int] [int] [float] [float] [float]
-    // Look ahead for 5 consecutive numbers
-    let j = i;
-    // Collect name tokens (non-numeric)
-    let nameParts = [];
-    while (j < tokens.length && isNaN(parseFloat(tokens[j].replace(',','.')))) {
-      nameParts.push(tokens[j]);
-      j++;
-      if (nameParts.length > 15) break;
-    }
-    // Now try to read 5 numbers
-    let nums = [];
-    let k = j;
-    while (k < tokens.length && nums.length < 5) {
-      const n = parseFloat(tokens[k].replace(/,/g, ''));
-      if (!isNaN(n)) { nums.push(n); k++; }
-      else break;
-    }
-    if (nums.length === 5 && nameParts.length >= 1) {
-      const name = nameParts.join(' ').trim();
-      // Filter out header/footer lines
-      if (!['Cliente','SUBTOTALE','TOTALE','Iva','QUICK'].some(x => name.toUpperCase().includes(x.toUpperCase())) && name.length > 2) {
-        righe.push({ cliente: name, spedizioni: nums[0], colli: nums[1], prezzo: nums[2], iva: nums[3], totale: nums[4] });
-      }
-      i = k;
-    } else {
-      i++;
-    }
-  }
-
-  if (righe.length === 0) return null;
-  return { mese, righe };
-}
-
-function getMesiSorted() {
-  const mesiOrd = ['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
-  return Object.keys(spedizioniData).sort((a, b) => {
-    const [ma, ya] = a.split('-'); const [mb, yb] = b.split('-');
-    const ia = parseInt(ya||0)*12 + mesiOrd.indexOf(ma||'');
-    const ib = parseInt(yb||0)*12 + mesiOrd.indexOf(mb||'');
-    return ia - ib;
-  });
-}
-
-function renderSpedizioni() {
-  const mesi = getMesiSorted();
-  const hasData = mesi.length > 0;
-
-  document.getElementById('sped-empty').style.display = hasData ? 'none' : '';
-  document.getElementById('sped-dashboard').style.display = hasData ? '' : 'none';
-
-  if (!hasData) {
-    document.getElementById('sped-kpi-mesi').textContent = '0';
-    document.getElementById('sped-kpi-clienti').textContent = '—';
-    document.getElementById('sped-kpi-spedizioni').textContent = '—';
-    document.getElementById('sped-kpi-fatturato').textContent = '—';
-    return;
-  }
-
-  // Populate selectors
-  const selA = document.getElementById('sped-mese-a');
-  const selB = document.getElementById('sped-mese-b');
-  const prevA = selA.value, prevB = selB.value;
-  selA.innerHTML = mesi.map(m => `<option value="${m}">${m}</option>`).join('');
-  selB.innerHTML = '<option value="">— nessuno —</option>' + mesi.map(m => `<option value="${m}">${m}</option>`).join('');
-  // Restore or default
-  selA.value = mesi.includes(prevA) ? prevA : mesi[mesi.length - 1];
-  selB.value = mesi.includes(prevB) ? prevB : (mesi.length > 1 ? mesi[mesi.length - 2] : '');
-
-  const meseA = selA.value;
-  const meseB = selB.value;
-  const righeA = spedizioniData[meseA] || [];
-  const righeB = meseB ? (spedizioniData[meseB] || []) : [];
-  const search = (document.getElementById('sped-search')?.value || '').toLowerCase();
-
-  // KPI
-  const allClienti = new Set(Object.values(spedizioniData).flatMap(r => r.map(x => x.cliente)));
-  document.getElementById('sped-kpi-mesi').textContent = mesi.length;
-  document.getElementById('sped-kpi-clienti').textContent = allClienti.size;
-  document.getElementById('sped-kpi-spedizioni').textContent = righeA.reduce((s, r) => s + r.spedizioni, 0).toLocaleString('it-IT');
-  document.getElementById('sped-kpi-fatturato').textContent = '€ ' + righeA.reduce((s, r) => s + r.prezzo, 0).toLocaleString('it-IT', {minimumFractionDigits:2, maximumFractionDigits:2});
-
-  // Build map for comparison
-  const mapA = Object.fromEntries(righeA.map(r => [r.cliente.toLowerCase(), r]));
-  const mapB = Object.fromEntries(righeB.map(r => [r.cliente.toLowerCase(), r]));
-
-  // Trend lists
-  const crescita = [], calo = [], fermi = [];
-  if (meseB) {
-    for (const [key, rA] of Object.entries(mapA)) {
-      const rB = mapB[key];
-      if (!rB) continue;
-      const delta = rA.prezzo - rB.prezzo;
-      const pct = rB.prezzo > 0 ? (delta / rB.prezzo * 100) : 0;
-      if (pct > 10) crescita.push({ nome: rA.cliente, pct, delta });
-      if (pct < -10) calo.push({ nome: rA.cliente, pct, delta });
-    }
-    for (const [key, rB] of Object.entries(mapB)) {
-      if (!mapA[key]) fermi.push({ nome: rB.cliente });
-    }
-    crescita.sort((a,b) => b.pct - a.pct);
-    calo.sort((a,b) => a.pct - b.pct);
-  }
-
-  const fmt = (v) => (v >= 0 ? '+' : '') + v.toLocaleString('it-IT', {minimumFractionDigits:0, maximumFractionDigits:0});
-
-  document.getElementById('sped-crescita').innerHTML = meseB
-    ? (crescita.length ? crescita.slice(0,8).map(x => `<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid var(--border);"><span style="color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:65%;">${x.nome}</span><span style="color:var(--green);font-weight:600;flex-shrink:0;">+${x.pct.toFixed(0)}%</span></div>`).join('') : '<span style="color:var(--text3)">Nessuno</span>')
-    : '<span style="color:var(--text3)">Seleziona un secondo mese</span>';
-
-  document.getElementById('sped-calo').innerHTML = meseB
-    ? (calo.length ? calo.slice(0,8).map(x => `<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid var(--border);"><span style="color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:65%;">${x.nome}</span><span style="color:var(--red);font-weight:600;flex-shrink:0;">${x.pct.toFixed(0)}%</span></div>`).join('') : '<span style="color:var(--text3)">Nessuno</span>')
-    : '<span style="color:var(--text3)">Seleziona un secondo mese</span>';
-
-  document.getElementById('sped-fermi').innerHTML = meseB
-    ? (fermi.length ? fermi.slice(0,8).map(x => `<div style="padding:3px 0;border-bottom:1px solid var(--border);color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${x.nome}</div>`).join('') : '<span style="color:var(--text3)">Nessuno — ottimo!</span>')
-    : '<span style="color:var(--text3)">Seleziona un secondo mese</span>';
-
-  // Chart
-  renderSpedizioniChart(mesi);
-
-  // Table — all clients merged
-  const allKeys = new Set([...Object.keys(mapA), ...Object.keys(mapB)]);
-  let rows = [];
-  for (const key of allKeys) {
-    const rA = mapA[key];
-    const rB = mapB[key];
-    const nome = (rA || rB).cliente;
-    if (search && !nome.toLowerCase().includes(search)) continue;
-    const spA = rA ? rA.spedizioni : 0;
-    const prA = rA ? rA.prezzo : 0;
-    const spB = rB ? rB.spedizioni : 0;
-    const prB = rB ? rB.prezzo : 0;
-    const delta = prA - prB;
-    const pct = prB > 0 ? (delta / prB * 100) : (prA > 0 ? 100 : 0);
-    rows.push({ nome, spA, prA, spB, prB, delta, pct });
-  }
-  rows.sort((a,b) => {
-    let va = a[spedSortCol], vb = b[spedSortCol];
-    if (spedSortCol === 'nome') return spedSortDir * va.localeCompare(vb, 'it');
-    return spedSortDir * (va - vb);
-  });
-
-  // Update header arrows
-  ['nome','spA','prA','spB','prB','delta','pct'].forEach(col => {
-    const el = document.getElementById('sped-th-' + col);
-    if (!el) return;
-    const labels = {nome:'Cliente',spA:'Sped. A',prA:'Fatturato A',spB:'Sped. B',prB:'Fatturato B',delta:'Δ Fatturato',pct:'Δ %'};
-    el.innerHTML = labels[col] + (spedSortCol === col ? (spedSortDir === -1 ? ' ↓' : ' ↑') : ' ⇅');
-  });
-
-  // Update count
-  const countEl = document.getElementById('sped-count');
-  if (countEl) countEl.textContent = rows.length + ' clienti';
-
-  const color = (v) => v > 0 ? 'var(--green)' : v < 0 ? 'var(--red)' : 'var(--text2)';
-  const eur = (v) => '€ ' + v.toLocaleString('it-IT', {minimumFractionDigits:2, maximumFractionDigits:2});
-
-  document.getElementById('sped-table-body').innerHTML = rows.map(r => `
-    <tr style="border-bottom:1px solid var(--border);">
-      <td style="padding:6px 8px;color:var(--text);font-weight:500;">${r.nome}</td>
-      <td style="padding:6px 8px;text-align:right;color:var(--text2);">${r.spA || '—'}</td>
-      <td style="padding:6px 8px;text-align:right;">${r.prA ? eur(r.prA) : '—'}</td>
-      <td style="padding:6px 8px;text-align:right;color:var(--text2);">${meseB ? (r.spB || '—') : '—'}</td>
-      <td style="padding:6px 8px;text-align:right;">${meseB ? (r.prB ? eur(r.prB) : '—') : '—'}</td>
-      <td style="padding:6px 8px;text-align:right;color:${color(r.delta)};font-weight:600;">${meseB ? fmt(r.delta) + ' €' : '—'}</td>
-      <td style="padding:6px 8px;text-align:right;color:${color(r.pct)};font-weight:600;">${meseB ? (r.pct ? fmt(r.pct) + '%' : '—') : '—'}</td>
-    </tr>`).join('');
-
-  // Update column headers with month names
-  const thSpA = document.getElementById('sped-th-spA');
-  const thPrA = document.getElementById('sped-th-prA');
-  const thSpB = document.getElementById('sped-th-spB');
-  const thPrB = document.getElementById('sped-th-prB');
-  if (thSpA) thSpA.innerHTML = 'Sped. ' + meseA + (spedSortCol==='spA'?(spedSortDir===-1?' ↓':' ↑'):' ⇅');
-  if (thPrA) thPrA.innerHTML = '€ ' + meseA + (spedSortCol==='prA'?(spedSortDir===-1?' ↓':' ↑'):' ⇅');
-  if (thSpB) thSpB.innerHTML = (meseB?'Sped. '+meseB:'Sped. B') + (spedSortCol==='spB'?(spedSortDir===-1?' ↓':' ↑'):' ⇅');
-  if (thPrB) thPrB.innerHTML = (meseB?'€ '+meseB:'€ B') + (spedSortCol==='prB'?(spedSortDir===-1?' ↓':' ↑'):' ⇅');
-}
-
-function renderSpedizioniChart(mesi) {
-  const ctx = document.getElementById('sped-chart-mesi');
-  if (!ctx) return;
-
-  if (spedizioniChart) { spedizioniChart.destroy(); spedizioniChart = null; }
-
-  if (!window.Chart) {
-    const s = document.createElement('script');
-    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js';
-    s.onload = () => _drawSpedizioniChart(ctx, mesi);
-    document.head.appendChild(s);
-  } else {
-    _drawSpedizioniChart(ctx, mesi);
-  }
-}
-
-function _drawSpedizioniChart(ctx, mesi) {
-  const labels = mesi;
-  const dataPrezzo = mesi.map(m => spedizioniData[m].reduce((s,r) => s + r.prezzo, 0));
-  const dataSpedizioni = mesi.map(m => spedizioniData[m].reduce((s,r) => s + r.spedizioni, 0));
-
-  spedizioniChart = new window.Chart(ctx, {
-    type: 'bar',
-    data: {
-      labels,
-      datasets: [
-        {
-          label: 'Fatturato netto (€)',
-          data: dataPrezzo,
-          backgroundColor: 'rgba(79,124,255,0.7)',
-          borderRadius: 6,
-          yAxisID: 'y'
-        },
-        {
-          label: 'Spedizioni totali',
-          data: dataSpedizioni,
-          type: 'line',
-          borderColor: 'rgba(255,165,0,0.9)',
-          backgroundColor: 'rgba(255,165,0,0.1)',
-          tension: 0.3,
-          pointRadius: 4,
-          yAxisID: 'y2'
-        }
-      ]
-    },
-    options: {
-      responsive: true,
-      plugins: { legend: { labels: { color: '#ccc', font: { size: 11 } } } },
-      scales: {
-        x: { ticks: { color: '#aaa' }, grid: { color: 'rgba(255,255,255,.05)' } },
-        y: { ticks: { color: '#aaa', callback: v => '€'+v.toLocaleString('it-IT') }, grid: { color: 'rgba(255,255,255,.07)' } },
-        y2: { position: 'right', ticks: { color: '#f90' }, grid: { display: false } }
-      }
-    }
-  });
-}
 </script>
 </body>
 </html>
