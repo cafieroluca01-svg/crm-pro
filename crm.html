@@ -2010,7 +2010,7 @@ function startRealtimeSync() {
       if(d.workItems) workItems = JSON.parse(d.workItems);
       if(d.users)     users     = JSON.parse(d.users);
       if(d.clients)   clients   = JSON.parse(d.clients);
-    if(d.contrattiDisp) contrattiDisp = JSON.parse(d.contrattiDisp);
+    if(d.contrattiDisp) { contrattiDisp = JSON.parse(d.contrattiDisp); try{ ensureSeedContracts(); }catch(e){} }
       if(d.fatturati) fatturati = JSON.parse(d.fatturati);
       if(d.glsMargins)        glsMargins        = JSON.parse(d.glsMargins);
       if(d.pdbMargins)        pdbMargins        = JSON.parse(d.pdbMargins);
@@ -5658,6 +5658,7 @@ function applyInfoV1(){
 function ensureSeedContracts(){
   if(!currentUser || currentUser.ruolo!=='Amministratore') return;
   let seen=[]; try{ seen=JSON.parse(localStorage.getItem('crm_ct_seeded')||'[]'); }catch(e){}
+  let del=[]; try{ del=JSON.parse(localStorage.getItem('crm_ct_deleted')||'[]'); }catch(e){}
   let changed=false;
   [defaultSDA(),defaultPDBV()].concat(SEED_MOOVE_CONTRACTS).concat([defaultCKINT(),SEED_DPDQ]).concat(SEED_FEDEX).concat([SEED_PDBQ,SEED_BRTU]).forEach(sc=>{
     const ix=contrattiDisp.findIndex(x=>x.id===sc.id);
@@ -5668,7 +5669,7 @@ function ensureSeedContracts(){
       if(!seen.includes(sc.id)) seen.push(sc.id);
       return;
     }
-    if(seen.includes(sc.id)) return;
+    if(del.includes(sc.id)) return;
     seen.push(sc.id);
     contrattiDisp.push(sc); changed=true;
   });
@@ -5846,6 +5847,7 @@ function saveContrattoEdit(){
 function deleteContratto(id){
   const ct=contrattiDisp.find(x=>x.id===id); if(!ct) return;
   if(!confirm('Eliminare il contratto "'+ct.nome+'"?')) return;
+  try{ const dl=JSON.parse(localStorage.getItem('crm_ct_deleted')||'[]'); dl.push(id); localStorage.setItem('crm_ct_deleted',JSON.stringify(dl)); }catch(e){}
   contrattiDisp=contrattiDisp.filter(x=>x.id!==id); saveContratti(); renderContratti();
 }
 function exportContrattoXlsx(){
