@@ -1377,6 +1377,10 @@ textarea.form-input{resize:vertical;min-height:72px;}
       <div class="form-group"><label class="form-label">Nomi del contratto nelle schede clienti (separati da virgola)</label>
         <input class="form-input" id="ct-alias" placeholder="es. Gls Q GLS CK LIGHT, Gls Q GLS CK STANDARD">
         <div style="font-size:11.5px;color:var(--text3);margin-top:4px;">Serve a contare i clienti che hanno questo contratto e a creare la lista mail.</div></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Fornitore</label><input class="form-input" id="ct-fornitore" placeholder="es. Amas"></div>
+        <div class="form-group"><label class="form-label">Master (nome o link)</label><input class="form-input" id="ct-master" placeholder="es. https://spedizioniamas.spedisci.online/"></div>
+      </div>
       <div class="form-group"><label class="form-label">Note</label><textarea class="form-input" id="ct-note" rows="2"></textarea></div>
       <div style="font-size:12px;color:var(--text2);margin:8px 0;">Ogni tabella: una riga per riga di tabella, celle separate da <b>|</b> (si può anche incollare direttamente da Excel).</div>
       <div id="ct-blocks"></div>
@@ -5637,6 +5641,20 @@ function applyAliasV2(){
   try{ localStorage.setItem('crm_ct_alias_v2','1'); }catch(e){}
   return ch;
 }
+const CT_INFO_V1=(()=>{
+  const ME=['MultiExpress','MoovExpress'];
+  const m={'GLS CK-V':['Varriale Diretto','https://spedizionivarriale.spedisci.online/'],'PDB-V':['Amas','https://spedizioniamas.spedisci.online/'],'INTERNO EXPRESS':['Amas','https://spedizioniamas.spedisci.online/'],'INTERNO SOLO PESO':['PRIME','https://ecommerceitalia.spedisci.online/'],'BRT PF':['Parcelflow Srl',''],'DPD PF':['Parcelflow Srl',''],'Q GLS CE LIGHT':['Quick Srl',''],'Q GLS CE STANDARD':['Quick Srl',''],'Q GLS CK INTERNAZIONALE':['Quick Srl',''],'FedEx IP':['Quick Srl',''],'FedEx IE':['Quick Srl',''],'FedEx RE':['Quick Srl',''],'FedEx FICP':['Quick Srl',''],'PDB QUICK':['Quick Srl','']};
+  ['SDA EXPRESS L','BRT Express','BRT Europa','UPS Italia','UPS Europa Monocollo','UPS Europa Multicollo','Poste PDB Internazionale','GLS NI W','GLS NI W LIGHT','GLS NI W Europa'].forEach(n=>m[n]=ME);
+  return m;
+})();
+// una tantum: compila Fornitore/Master dei contratti noti (solo dove vuoti)
+function applyInfoV1(){
+  if(localStorage.getItem('crm_ct_info_v2')) return false;
+  let ch=false;
+  contrattiDisp.forEach(c=>{ const i=CT_INFO_V1[c.nome]; if(i&&!c.fornitore&&!c.master){ c.fornitore=i[0]; c.master=i[1]; ch=true; } });
+  try{ localStorage.setItem('crm_ct_info_v2','1'); }catch(e){}
+  return ch;
+}
 // contratti predefiniti aggiunti una sola volta (anche se già esistono altri contratti)
 function ensureSeedContracts(){
   if(!currentUser || currentUser.ruolo!=='Amministratore') return;
@@ -5657,6 +5675,7 @@ function ensureSeedContracts(){
   });
   try{ localStorage.setItem('crm_ct_seeded',JSON.stringify(seen)); }catch(e){}
   if(applyAliasV2()) changed=true;
+  if(applyInfoV1()) changed=true;
   if(changed){ save(); if(document.getElementById('section-contratti')?.classList.contains('active')) renderContratti(); }
 }
 function loadContratti(){
@@ -5705,6 +5724,7 @@ function renderContratti(){
         <div>
           <div style="font-size:18px;font-weight:800;cursor:pointer;" onclick="ctToggle('${escA(ct.id)}')">${open?'▾':'▸'} ${esc(ct.nome)}</div>
           ${cc?`<div style="font-size:12.5px;color:var(--text2);margin-top:3px;">👥 <b>${cc.tot}</b> clienti con questo contratto (<span style="color:var(--green);">${cc.att} attivi</span>)</div>`:'<div style="font-size:12px;color:var(--text3);margin-top:3px;">Nessun nome collegato ai clienti — usa “Associa ai clienti”</div>'}
+          ${(ct.fornitore||ct.master)?`<div style="margin-top:8px;display:inline-block;background:rgba(99,102,241,.10);border:1px solid var(--border);border-radius:8px;padding:7px 11px;font-size:12.5px;line-height:1.6;">${ct.fornitore?`<div><span style="color:var(--text3);">Fornitore:</span> <b>${esc(ct.fornitore)}</b></div>`:''}${ct.master?`<div><span style="color:var(--text3);">Master:</span> ${/^https?:\/\//i.test(ct.master)?`<a href="${escA(ct.master)}" target="_blank" rel="noopener" style="color:var(--accent);">${esc(ct.master)}</a>`:`<b>${esc(ct.master)}</b>`}</div>`:''}</div>`:''}
           ${(ct.alias&&ct.alias.length)?`<div style="font-size:11.5px;color:var(--text3);margin-top:3px;">🔗 ${esc(ct.alias.join(' · '))}</div>`:''}
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -5798,7 +5818,7 @@ function ctRemoveBlock(i){ _ctBlocks.splice(i,1); ctRenderBlocksEditor(); }
 function openNewContratto(){
   if(!ctCanEdit()){ showNotif(null,'ℹ️','Solo Amministratori e Responsabili possono modificare i contratti'); return; }
   document.getElementById('ct-edit-title').textContent='Nuovo Contratto';
-  document.getElementById('ct-id').value=''; document.getElementById('ct-nome').value=''; document.getElementById('ct-alias').value=''; document.getElementById('ct-note').value='';
+  document.getElementById('ct-id').value=''; document.getElementById('ct-nome').value=''; document.getElementById('ct-alias').value=''; document.getElementById('ct-note').value=''; document.getElementById('ct-fornitore').value=''; document.getElementById('ct-master').value='';
   _ctBlocks=[{titolo:'Nuova tabella',header:true,text:'Peso (kg) | Italia | Sardegna | Isole Minori | Fuel %\n'}];
   ctRenderBlocksEditor(); openModal('modal-contratto-edit');
 }
@@ -5806,7 +5826,7 @@ function openEditContratto(id){
   const ct=contrattiDisp.find(x=>x.id===id); if(!ct) return;
   document.getElementById('ct-edit-title').textContent='Modifica Contratto';
   document.getElementById('ct-id').value=ct.id; document.getElementById('ct-nome').value=ct.nome||'';
-  document.getElementById('ct-alias').value=(ct.alias||[]).join(', '); document.getElementById('ct-note').value=ct.note||'';
+  document.getElementById('ct-alias').value=(ct.alias||[]).join(', '); document.getElementById('ct-note').value=ct.note||''; document.getElementById('ct-fornitore').value=ct.fornitore||''; document.getElementById('ct-master').value=ct.master||'';
   _ctBlocks=(ct.blocchi||[]).map(b=>({titolo:b.titolo,header:!!b.header,text:ctText(b.righe)}));
   ctRenderBlocksEditor(); openModal('modal-contratto-edit');
 }
@@ -5817,7 +5837,7 @@ function saveContrattoEdit(){
   const prevCt=contrattiDisp.find(x=>x.id===id)||{};
   const ct={ id, nome, edited:true, rev:prevCt.rev,
     alias:document.getElementById('ct-alias').value.split(',').map(x=>x.trim()).filter(Boolean),
-    note:document.getElementById('ct-note').value.trim(),
+    note:document.getElementById('ct-note').value.trim(), fornitore:document.getElementById('ct-fornitore').value.trim(), master:document.getElementById('ct-master').value.trim(), aliasUser:prevCt.aliasUser,
     blocchi:_ctBlocks.map(b=>({titolo:(b.titolo||'').trim(),header:!!b.header,righe:ctParse(b.text)})).filter(b=>b.titolo||b.righe.length) };
   const i=contrattiDisp.findIndex(x=>x.id===id);
   if(i>=0) contrattiDisp[i]=ct; else contrattiDisp.push(ct);
