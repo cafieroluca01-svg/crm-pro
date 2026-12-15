@@ -505,6 +505,17 @@ textarea.form-input{resize:vertical;min-height:72px;}
 }
 
 /* ── CONTRATTI ───────────────────────────────────────── */
+.ck-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;margin-bottom:20px;}
+.ck-blocks{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start;}
+.ck-block{flex:0 1 auto;min-width:300px;max-width:100%;overflow-x:auto;}
+.ck-table.ck-sup td{white-space:normal;}.ck-table.ck-sup td:last-child{min-width:150px;}
+.ck-block-title{text-align:center;font-weight:800;font-size:15px;padding:9px;border:1px solid var(--border);border-bottom:none;border-radius:8px 8px 0 0;background:var(--surface2);}
+.ck-table{width:100%;border-collapse:collapse;font-size:13px;}
+.ck-table th{background:#1f3b73;color:#fff;font-weight:700;padding:7px 10px;text-align:center;border:1px solid var(--border);}
+.ck-table td{padding:7px 10px;text-align:center;border:1px solid var(--border);}
+.ck-table td{white-space:nowrap;}.ck-table td:first-child{text-align:left;font-weight:600;white-space:normal;}.ck-table th{white-space:normal;min-width:72px;}
+.ck-table tbody tr:nth-child(even) td{background:rgba(255,255,255,.03);}
+.ck-edit-block{border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:12px;background:var(--surface2);}
 .contratto-table-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
 .ct-main-table{width:100%;border-collapse:collapse;font-size:13px;min-width:620px;}
 /* group header row */
@@ -594,6 +605,19 @@ textarea.form-input{resize:vertical;min-height:72px;}
       <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="login-email" type="email" placeholder="nome@email.it" onkeydown="if(event.key==='Enter')doLogin()"></div>
       <div class="form-group"><label class="form-label">Password</label><input class="form-input" id="login-pw" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"></div>
       <button class="btn btn-primary" style="width:100%;margin-top:4px;justify-content:center;" onclick="doLogin()">Entra nel CRM →</button>
+      <div style="text-align:center;margin-top:12px;"><a href="#" onclick="switchAuthTab('forgot');return false;" style="font-size:12.5px;color:var(--accent);text-decoration:none;">Password dimenticata?</a></div>
+    </div>
+
+    <!-- PASSWORD DIMENTICATA -->
+    <div class="auth-body" id="auth-forgot" style="display:none;">
+      <div class="auth-error" id="forgot-error"></div>
+      <div style="font-size:12.5px;color:var(--text2);margin-bottom:12px;">Inserisci la tua email e il numero di cellulare registrato nel CRM, poi scegli una nuova password.</div>
+      <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="forgot-email" type="email" placeholder="nome@email.it"></div>
+      <div class="form-group"><label class="form-label">Numero di cellulare registrato</label><input class="form-input" id="forgot-cell" type="tel" placeholder="es. 333 1234567"></div>
+      <div class="form-group"><label class="form-label">Nuova password</label><input class="form-input" id="forgot-pw" type="password" placeholder="Min. 6 caratteri"></div>
+      <div class="form-group"><label class="form-label">Conferma nuova password</label><input class="form-input" id="forgot-pw2" type="password" placeholder="Ripeti la password" onkeydown="if(event.key==='Enter')doForgotPassword()"></div>
+      <button class="btn btn-primary" style="width:100%;margin-top:4px;justify-content:center;" id="forgot-btn" onclick="doForgotPassword()">🔑 Imposta nuova password</button>
+      <div style="text-align:center;margin-top:12px;"><a href="#" onclick="switchAuthTab('login');return false;" style="font-size:12.5px;color:var(--accent);text-decoration:none;">← Torna al login</a></div>
     </div>
 
     <!-- REGISTER -->
@@ -1257,37 +1281,17 @@ textarea.form-input{resize:vertical;min-height:72px;}
 
       <!-- CONTRATTI DISPONIBILI -->
       <div class="section" id="section-contratti">
-
-        <!-- Toolbar -->
-        <div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-bottom:16px;">
-          <button class="btn btn-secondary btn-sm" onclick="exportContrattoXlsx()">📤 Esporta tutti (Excel)</button>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
+          <div style="font-size:12.5px;color:var(--text3);">Listini e supplementi dei contratti. Il numero di clienti si calcola dai contratti attivi nelle schede cliente.</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <input class="form-input" id="ct-search" placeholder="🔍 Cerca contratto…" oninput="renderContratti()" style="width:210px;">
+            <button class="btn btn-primary btn-sm" id="btn-ct-assoc" onclick="openCtAssoc()">🔗 Associa ai clienti</button>
+            <button class="btn btn-secondary btn-sm" onclick="ctToggleAll(true)">Espandi tutti</button>
+            <button class="btn btn-secondary btn-sm" onclick="ctToggleAll(false)">Comprimi tutti</button>
+            <button class="btn btn-secondary btn-sm" onclick="exportContrattoXlsx()">📤 Esporta tutti (Excel)</button>
+          </div>
         </div>
-
-        <!-- TABELLA GLS TEVEROLA -->
-        <div class="contratto-table-card" style="overflow-x:auto;margin-bottom:20px;">
-          <div id="contratto-gls-table"></div>
-        </div>
-
-        <!-- TABELLA PDB SPEED -->
-        <div class="contratto-table-card" style="overflow-x:auto;margin-bottom:20px;">
-          <div id="contratto-pdb-table"></div>
-        </div>
-
-        <!-- TABELLA BRT PARCELFLOW -->
-        <div class="contratto-table-card" style="overflow-x:auto;margin-bottom:20px;">
-          <div id="contratto-brt-table"></div>
-        </div>
-
-        <!-- TABELLA GLS PREMIUM -->
-        <div class="contratto-table-card" style="overflow-x:auto;margin-bottom:20px;">
-          <div id="contratto-glspremium-table"></div>
-        </div>
-
-        <!-- TABELLA GLS CON RITIRO -->
-        <div class="contratto-table-card" style="overflow-x:auto;">
-          <div id="contratto-glsritiro-table"></div>
-        </div>
-
+        <div id="contratti-list"></div>
       </div>
 
       <div class="section" id="section-pannello">
@@ -1343,6 +1347,51 @@ textarea.form-input{resize:vertical;min-height:72px;}
 </div>
 
 <!-- MODAL RESET PASSWORD (admin) -->
+<div class="modal-overlay" id="modal-ct-assoc">
+  <div class="modal" style="max-width:860px;">
+    <div class="modal-header">
+      <span class="modal-title">🔗 Associa i contratti ai clienti</span>
+      <button class="modal-close" onclick="closeModal('modal-ct-assoc')">×</button>
+    </div>
+    <div class="modal-body">
+      <div style="font-size:12.5px;color:var(--text2);margin-bottom:10px;">A sinistra i nomi dei contratti come compaiono nelle schede dei clienti, a destra il contratto della sezione Contratti a cui corrispondono. I nomi con <b style="color:var(--yellow);">⚡</b> sono abbinamenti automatici già preselezionati: controllali o cambiali prima di salvare.</div>
+      <label style="display:flex;gap:6px;align-items:center;font-size:13px;margin-bottom:10px;cursor:pointer;"><input type="checkbox" id="as-only-free" onchange="renderCtAssoc()"> Mostra solo i nomi non ancora associati</label>
+      <div id="ct-assoc-list" style="max-height:60vh;overflow:auto;"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-ct-assoc')">Annulla</button>
+      <button class="btn btn-primary" onclick="saveCtAssoc()">💾 Salva associazioni</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-contratto-edit">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="ct-edit-title">Nuovo Contratto</span>
+      <button class="modal-close" onclick="closeModal('modal-contratto-edit')">×</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="ct-id">
+      <div class="form-group"><label class="form-label">Nome contratto *</label><input class="form-input" id="ct-nome" placeholder="es. GLS CK-V"></div>
+      <div class="form-group"><label class="form-label">Nomi del contratto nelle schede clienti (separati da virgola)</label>
+        <input class="form-input" id="ct-alias" placeholder="es. Gls Q GLS CK LIGHT, Gls Q GLS CK STANDARD">
+        <div style="font-size:11.5px;color:var(--text3);margin-top:4px;">Serve a contare i clienti che hanno questo contratto e a creare la lista mail.</div></div>
+      <div class="form-group"><label class="form-label">Note</label><textarea class="form-input" id="ct-note" rows="2"></textarea></div>
+      <div style="font-size:12px;color:var(--text2);margin:8px 0;">Ogni tabella: una riga per riga di tabella, celle separate da <b>|</b> (si può anche incollare direttamente da Excel).</div>
+      <div id="ct-blocks"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-secondary btn-sm" onclick="ctAddBlock(true)">+ Aggiungi tabella listino</button>
+        <button class="btn btn-secondary btn-sm" onclick="ctAddBlock(false)">+ Aggiungi supplementi</button>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-contratto-edit')">Annulla</button>
+      <button class="btn btn-primary" onclick="saveContrattoEdit()">💾 Salva contratto</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="modal-reset-pw">
   <div class="modal modal-sm">
     <div class="modal-header">
@@ -1813,6 +1862,7 @@ function lsSave() {
   localStorage.setItem('crm_work',      JSON.stringify(workItems));
   localStorage.setItem('crm_users',     JSON.stringify(users));
   localStorage.setItem('crm_clients',   JSON.stringify(clients));
+  try { localStorage.setItem('crm_contratti_disp', JSON.stringify(contrattiDisp)); } catch(e){}
   try { localStorage.setItem('crm_fatturati', JSON.stringify(fatturati)); } catch(e){}
   try { localStorage.setItem('crm_docs', JSON.stringify(documents)); } catch(e) {}
   localStorage.setItem('crm_gls_margins',         JSON.stringify(glsMargins));
@@ -1889,6 +1939,7 @@ async function cloudPush() {
       workItems:       JSON.stringify(workItems),
       users:           JSON.stringify(users),
       clients:         JSON.stringify(clients),
+      contrattiDisp:   JSON.stringify(contrattiDisp),
       fatturati:       JSON.stringify(fatturati),
       glsMargins:      JSON.stringify(glsMargins),
       pdbMargins:      JSON.stringify(pdbMargins),
@@ -1897,8 +1948,10 @@ async function cloudPush() {
       glsRitiroMargins:  JSON.stringify(glsRitiroMargins),
       _ts:             Date.now()
     });
+    window._pushOk=true;
     setSyncStatus('ok', 'Salvato ' + new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}));
   } catch(e) {
+    window._pushOk=false;
     console.error('cloudPush error:', e);
     setSyncStatus('error','Errore salvataggio'+(window._cloudBytes?' ('+Math.round(window._cloudBytes/1024)+' KB)':''));
   }
@@ -1919,6 +1972,7 @@ async function cloudPull() {
     if(d.workItems) workItems = JSON.parse(d.workItems);
     if(d.users)     users     = JSON.parse(d.users);
     if(d.clients)   clients   = JSON.parse(d.clients);
+    if(d.contrattiDisp) contrattiDisp = JSON.parse(d.contrattiDisp);
     if(d.fatturati) fatturati = JSON.parse(d.fatturati);
     if(d.glsMargins)       glsMargins       = JSON.parse(d.glsMargins);
     if(d.pdbMargins)       pdbMargins       = JSON.parse(d.pdbMargins);
@@ -1952,6 +2006,7 @@ function startRealtimeSync() {
       if(d.workItems) workItems = JSON.parse(d.workItems);
       if(d.users)     users     = JSON.parse(d.users);
       if(d.clients)   clients   = JSON.parse(d.clients);
+    if(d.contrattiDisp) contrattiDisp = JSON.parse(d.contrattiDisp);
       if(d.fatturati) fatturati = JSON.parse(d.fatturati);
       if(d.glsMargins)        glsMargins        = JSON.parse(d.glsMargins);
       if(d.pdbMargins)        pdbMargins        = JSON.parse(d.pdbMargins);
@@ -2019,8 +2074,43 @@ let selectedRole = '';
 function switchAuthTab(tab) {
   document.getElementById('auth-login').style.display   = tab==='login'    ? '' : 'none';
   document.getElementById('auth-register').style.display= tab==='register' ? '' : 'none';
-  document.getElementById('tab-login').classList.toggle('active',    tab==='login');
+  const fg=document.getElementById('auth-forgot'); if(fg) fg.style.display = tab==='forgot' ? '' : 'none';
+  document.getElementById('tab-login').classList.toggle('active',    tab==='login'||tab==='forgot');
   document.getElementById('tab-register').classList.toggle('active', tab==='register');
+}
+async function doForgotPassword(){
+  const errEl=document.getElementById('forgot-error'); errEl.classList.remove('show'); errEl.style.color='';
+  const showErr=m=>{ errEl.textContent=m; errEl.classList.add('show'); };
+  const email=document.getElementById('forgot-email').value.trim().toLowerCase();
+  const cell=document.getElementById('forgot-cell').value;
+  const pw=document.getElementById('forgot-pw').value, pw2=document.getElementById('forgot-pw2').value;
+  if(!email||!cell||!pw||!pw2){ showErr('Compila tutti i campi.'); return; }
+  if(pw.length<6){ showErr('La password deve avere almeno 6 caratteri.'); return; }
+  if(pw!==pw2){ showErr('Le due password non coincidono.'); return; }
+  let tries=[]; try{ tries=JSON.parse(localStorage.getItem('crm_forgot_try')||'[]').filter(x=>Date.now()-x<15*60000); }catch(e){}
+  if(tries.length>=5){ showErr('Troppi tentativi. Riprova tra 15 minuti o contatta un amministratore.'); return; }
+  const btn=document.getElementById('forgot-btn'); btn.disabled=true; btn.textContent='Verifica in corso…';
+  try{
+    try{ await cloudPull(); }catch(e){}
+    const dg=s=>String(s||'').replace(/\D/g,'').slice(-9);
+    const u=users.find(x=>(x.email||'').toLowerCase()===email);
+    if(!u || dg(u.cellulare).length<9 || dg(u.cellulare)!==dg(cell)){
+      tries.push(Date.now()); localStorage.setItem('crm_forgot_try',JSON.stringify(tries));
+      showErr('Email o numero di cellulare non corretti. Se il problema continua, contatta un amministratore.'); return;
+    }
+    if(u.stato==='sospeso'){ showErr('Account sospeso. Contatta un amministratore.'); return; }
+    u.pwHash=hashPw(pw); lsSave();
+    window._pushOk=null; await cloudPush();
+    localStorage.removeItem('crm_forgot_try');
+    const online=FB_SYNC_ENABLED && window._fbDb;
+    document.getElementById('login-email').value=email; document.getElementById('login-pw').value='';
+    ['forgot-pw','forgot-pw2','forgot-cell'].forEach(i=>document.getElementById(i).value='');
+    switchAuthTab('login');
+    const le=document.getElementById('login-error');
+    le.textContent=(online&&window._pushOk===false)?'Password cambiata solo su questo dispositivo (salvataggio online non riuscito): avvisa un amministratore.':(online?'✓ Password aggiornata. Ora puoi accedere.':'✓ Password aggiornata su questo dispositivo.');
+    le.style.color=(online&&window._pushOk===false)?'':'var(--green)'; le.classList.add('show');
+    setTimeout(()=>{ le.style.color=''; },15000);
+  } finally { btn.disabled=false; btn.textContent='🔑 Imposta nuova password'; }
 }
 function selectRole(role, el) {
   selectedRole = role;
@@ -2269,6 +2359,7 @@ function askClientiImport(){
   if(confirm('Sostituire la lista CLIENTI con la nuova lista ('+IMPORT_CLIENTI_V1.length+' clienti con gestionale, attivo/non attivo e contratti attivi)?\n\nI clienti attuali (e le loro note/documenti) verranno rimossi. Una copia di sicurezza resta salvata su questo dispositivo.')) runClientiImport();
 }
 function checkClientiImport(){
+  ensureSeedContracts();
   if(!currentUser||currentUser.ruolo!=='Amministratore') return;
   if(clients.some(c=>c.imp==='v1')) return;
   if(sessionStorage.getItem('crm_imp_asked')) return;
@@ -4978,7 +5069,7 @@ function saveGlsMargins(){
   cloudPush();
 }
 
-function renderContratti(){
+function renderContrattiLegacy(){
   loadGlsMargins();
   renderGlsTable();
   renderPdbTable();
@@ -5288,7 +5379,7 @@ function setPdbMargin(ri, val){
   });
 }
 
-function exportContrattoXlsx(){
+function exportContrattoXlsxLegacy(){
   if(typeof XLSX === 'undefined'){ showNotif(null,'⚠️','Libreria Excel non disponibile'); return; }
   const wb = XLSX.utils.book_new();
 
@@ -5429,10 +5520,324 @@ function setBrtMargin(ri, val){
 }
 
 // Stubs for unused old functions
-function loadContratti(){}
-function saveContratti(){}
 function renderCombinedTable(){}
-function openNewContratto(){ showNotif(null,'ℹ️','Usa il Pannello di Controllo per gestire i contratti'); }
+
+// ═══════════════════════════════════════════════════════════
+// CONTRATTI — nuova sezione (dati modificabili, sincronizzati)
+// ═══════════════════════════════════════════════════════════
+let contrattiDisp = [];
+function defaultCKV(){
+  return { id:'ckv-seed', nome:'GLS CK-V',
+    alias:['Gls Q GLS CK LIGHT','Gls Q GLS CK STANDARD','Q GLS CK LIGHT','Q GLS CK STANDARD','Gls GLS-V CK LIGHT','Gls GLS-V CK STANDARD'],
+    note:'',
+    blocchi:[
+      { titolo:'GLS CK-V LIGHT', header:true, righe:[
+        ['Peso (kg)','Italia','Sardegna','Isole Minori','Fuel %'],
+        ['Fino a 3 kg','3,30','3,30','6,30','0,0%'],
+        ['Fino a 5 kg','3,30','3,30','6,30','0,0%'] ]},
+      { titolo:'GLS CK-V STANDARD', header:true, righe:[
+        ['Peso (kg)','Italia','Sardegna','Isole Minori','Fuel %'],
+        ['10 kg','€ 5,50','€ 8,00','€ 11,50','0,0%'],
+        ['24 kg','€ 7,30','€ 10,20','€ 13,30','0,0%'],
+        ['40 kg','€ 13,00','€ 15,50','€ 19,00','0,0%'],
+        ['70 kg','€ 14,90','€ 17,90','€ 20,90','0,0%'],
+        ['100 kg','€ 23,00','€ 26,00','€ 29,00','0,0%'] ]},
+      { titolo:'GLS CK-V — SUPPLEMENTI', header:false, righe:[
+        ['ASSICURAZIONE 1500 €','3,50 €'],
+        ['CONTRASSEGNO FINO A 200 €','1,00 €'],
+        ['CONTRASSEGNO OLTRE I 200 €','1,5% SUL TOTALE'],
+        ['EXCHANGE','1,00 €'],
+        ['PREAVVISO TELEFONICO','1,00 €'],
+        ['RICONSEGNA','3,00 €'],
+        ['RICONSEGNA NUOVO DESTINATARIO','50%'],
+        ['RESO','100%'] ]}
+    ]};
+}
+
+function defaultSDA(){
+  return { id:'sda-express-l-seed', nome:'SDA EXPRESS L', alias:['SDA EXPRESS L'],
+    note:'*NB: le dimensioni della base del pallet sono fisse, ossia cm 120 x100.',
+    blocchi:[
+      { titolo:'SDA EXPRESS L', header:true, righe:[
+        ['Condizione','Peso (kg)','Italia','SCS','Venezia/Laguna','Località Disagiate'],
+        ['Fino a:','2 kg','€ 3,85','€ 4,67','€ 11,07','€ 8,20'],
+        ['Fino a:','5 kg','€ 4,43','€ 5,25','€ 12,38','€ 8,61'],
+        ['Fino a:','10 kg','€ 5,25','€ 6,15','€ 14,75','€ 9,67'],
+        ['Fino a:','20 kg','€ 6,27','€ 7,54','€ 18,03','€ 10,66'],
+        ['Fino a:','30 kg','€ 7,17','€ 10,41','€ 13,11','€ 13,11'],
+        ['Fino a:','50 kg','€ 13,69','€ 15,45','€ 20,49','€ 18,03'],
+        ['Fino a:','70 kg','€ 16,80','€ 18,69','€ 22,95','€ 20,49'],
+        ['Fino a:','100 kg','€ 18,03','€ 22,13','€ 28,69','€ 26,23'],
+        ['oltre X ogni','100 kg','€ 18,03','€ 22,13','€ 28,69','€ 26,23'] ]},
+      { titolo:'SUPPLEMENTI', header:false, righe:[
+        ['Contrassegno','1,30 € fino a 516 € oltre 1,70 € + 1,8% sulla differenza'],
+        ['Assicurazione','3,68 € fino a 500 € oltre 1%'],
+        ['Reso','100%'],
+        ['Riconsegna','100%'],
+        ['Giacenza','0 €'],
+        ['Volume','5000'],
+        ['Ritiro','0 €'] ]},
+      { titolo:'Supplementi fuori dimensione per COLLO', header:true, righe:[
+        ['Eccedenze','Fascia 1','Fascia 2','Fascia 3'],
+        ['Peso (in kg)','71-100','101-200','201-300'],
+        ['Somma Dimensioni (cm)','451-550','551-600','651-750'],
+        ['Singola dimensione (cm)','281-380','381-480','481-580'],
+        ['Importo supplemento','€ 13,13','€ 52,50','€ 78,75'] ]},
+      { titolo:'Supplementi fuori dimensione per PALLET', header:true, righe:[
+        ['Eccedenze','Fascia 1','Fascia 2','Fascia 3'],
+        ['Peso (in kg)','501-600','601-700','701-1000'],
+        ['Altezza massima* (cm)','171-220','221-250','>250'],
+        ['Importo supplemento','€ 13,13','€ 52,50','€ 78,75'] ]}
+    ]};
+}
+function defaultPDBV(){
+  return { id:'pdb-v-seed', nome:'PDB-V', alias:['PosteDeliveryBusiness PDB-V'], note:'',
+    blocchi:[
+      { titolo:'PDB-V', header:true, righe:[
+        ['Peso (KG)','Italia (€)','SCS (€)','ISOLE MINORI (€)','ZONE DISAGIATE (€)','cap disagiati (€)','Carburante (%)'],
+        ['Fino a: 2','€4,00','€4,90','€6,90','€6,90','€6,90','0%'],
+        ['Fino a: 5','€4,65','€5,50','€10,50','€10,50','€10,50','0%'],
+        ['Fino a: 10','€5,40','€6,40','€11,40','€11,40','€11,40','0%'],
+        ['Fino a: 20','€7,20','€7,40','€12,40','€12,40','€12,40','0%'],
+        ['Fino a: 30','€9,00','€11,00','€14,00','€14,00','€14,00','0%'],
+        ['Fino a: 50','€15,00','€17,00','€20,00','€20,00','€20,00','0%'],
+        ['Fino a: 70','€16,50','€19,50','€21,50','€21,50','€21,50','0%'],
+        ['Fino a: 100','€20,00','€23,00','€24,00','€24,00','€24,00','0%'],
+        ['oltre X ogni 200','€40,00','€46,00','€48,00','€48,00','€48,00','0%'] ]},
+      { titolo:'SUPPLEMENTI', header:false, righe:[
+        ['ASSICURAZIONE 500 €','4,00 €'],
+        ['ASSICURAZIONE OLTRE 500 €','1% SUL TOTALE'],
+        ['CONTRASSEGNO 300 €','1,60 €'],
+        ['CONTRASSEGNO OLTRE 300 €','1,5% SUL TOTALE'],
+        ['RICONSEGNA','2,00 €'],
+        ['NUOVO DESTINATARIO','100%'],
+        ['RESO','100%'],
+        ['DISTRUGGERE','100%'] ]}
+    ]};
+}
+const SEED_MOOVE_CONTRACTS = [{"id":"mv-brt-express-seed","nome":"BRT Express","alias":["BRT Express","Brt BRT EXPRESS"],"note":"Fattore peso/volume: 5000. Importi IVA esclusa (22% scorporato dai prezzi ivati di MoovExpress: importo ÷ 1,22). Codice MoovExpress CT-4BNJBU.","rev":2,"blocchi":[{"titolo":"BRT Express — PESI / ZONE","header":true,"righe":[["Peso (kg)","Calabria","Isole Minori","Italia","Località Periferiche","Sardegna","Sicilia","Zone Disagiate","Fuel %"],["Fino a 3 kg","€ 3,98","€ 18,23","€ 3,98","€ 11,70","€ 4,93","€ 4,93","€ 11,70","3%"],["Fino a 5 kg","€ 4,60","€ 18,81","€ 4,60","€ 12,12","€ 5,43","€ 5,43","€ 11,70","3%"],["Fino a 10 kg","€ 7,52","€ 20,32","€ 5,99","€ 13,80","€ 7,52","€ 7,52","€ 12,96","3%"],["Fino a 20 kg","€ 9,61","€ 21,74","€ 7,11","€ 15,05","€ 9,61","€ 9,61","€ 14,05","3%"],["Fino a 30 kg","€ 12,54","€ 22,99","€ 8,36","€ 16,64","€ 12,54","€ 12,54","€ 15,30","3%"],["Fino a 50 kg","€ 14,21","€ 27,17","€ 12,54","€ 23,70","€ 14,21","€ 14,21","€ 19,39","3%"],["Fino a 70 kg","€ 17,56","€ 29,68","€ 15,47","€ 24,25","€ 17,56","€ 17,56","€ 22,57","3%"],["Fino a 100 kg","€ 20,90","€ 31,77","€ 17,56","€ 27,59","€ 20,90","€ 20,90","€ 24,25","3%"],["Oltre 100 kg, ogni 100 kg","€ 20,90","€ 31,77","€ 17,56","€ 27,59","€ 20,90","€ 20,90","€ 24,25","3%"]]},{"titolo":"BRT Express — ASSICURAZIONE","header":false,"righe":[["ASSICURAZIONE fino a 5000 €","€ 3,69 + 0,8% sulla differenza"],["ASSICURAZIONE fino a 150 €","€ 1,89"],["ASSICURAZIONE fino a 300 €","€ 3,69"]]},{"titolo":"BRT Express — CONTRASSEGNO","header":false,"righe":[["CONTRASSEGNO fino a 5000 € (peso fino a 5 kg)","€ 1,64 + 1,3% sulla differenza"],["CONTRASSEGNO fino a 250 € (peso da 5 kg)","€ 1,80"],["CONTRASSEGNO fino a 5000 € (peso da 5 kg)","€ 1,64 + 1,3% sulla differenza"]]},{"titolo":"BRT Express — GIACENZE","header":false,"righe":[["Apertura dossier giacenza","€ 1,64"],["Riconsegna al nuovo destinatario","100%"],["Reso al mittente","100%"]]},{"titolo":"BRT Express — EXTRA","header":false,"righe":[["Sponda","0,0328 € al kg (oltre 200 kg)"]]}]},{"id":"mv-brt-europa-seed","nome":"BRT Europa","alias":["BRT Europa"],"note":"Fattore peso/volume: 5000. Importi IVA esclusa (22% scorporato dai prezzi ivati di MoovExpress: importo ÷ 1,22). Codice MoovExpress CT-M9Z8JJ.","rev":2,"blocchi":[{"titolo":"BRT Europa — PESI / ZONE","header":true,"righe":[["Peso (kg)","BRT Estero 1","BRT Estero 2","BRT Estero 3","Fuel %"],["Fino a 2 kg","€ 6,97","€ 9,80","€ 7,54","0%"],["Fino a 5 kg","€ 8,85","€ 12,05","€ 10,20","0%"],["Fino a 10 kg","€ 11,89","€ 14,18","€ 13,52","0%"],["Fino a 20 kg","€ 16,27","€ 18,69","€ 18,61","0%"],["Fino a 30 kg","€ 21,72","€ 25,41","€ 24,26","0%"]]},{"titolo":"BRT Europa — GIACENZE","header":false,"righe":[["Apertura dossier giacenza","€ 1,64"],["Reso al mittente","100%"],["Consegna parziale e distruggi","100%"],["Il destinatario ritira la merce in sede","100%"],["Consegna parziale e rendi","100%"],["Riconsegna al nuovo destinatario","100%"],["Distruggere","100%"]]}]},{"id":"mv-ups-italia-seed","nome":"UPS Italia","alias":["UPS Italia"],"note":"Fattore peso/volume: 5000. Importi IVA esclusa (22% scorporato dai prezzi ivati di MoovExpress: importo ÷ 1,22). Codice MoovExpress CT-F8PK9G.","rev":2,"blocchi":[{"titolo":"UPS Italia — PESI / ZONE","header":true,"righe":[["Peso (kg)","Calabria","Isole Minori","Isole Minori Lontane","Italia","Mittente Comuni Remoti","Sardegna","Sicilia","Zone Disagiate","Zone Disagiate Remote","Fuel %"],["Fino a 2 kg","€ 9,84","€ 11,48","€ 13,93","€ 8,03","€ 1,63","€ 10,25","€ 10,25","€ 10,25","€ 11,89","0%"],["Fino a 5 kg","€ 10,66","€ 12,30","€ 14,34","€ 8,61","€ 1,63","€ 10,66","€ 10,66","€ 10,25","€ 12,30","0%"],["Fino a 10 kg","€ 11,48","€ 12,70","€ 15,57","€ 9,34","€ 1,63","€ 11,94","€ 11,94","€ 10,66","€ 13,52","0%"],["Fino a 20 kg","€ 13,81","€ 13,84","€ 18,03","€ 9,43","€ 1,63","€ 13,93","€ 13,93","€ 12,30","€ 15,16","0%"]]},{"titolo":"UPS Italia — ASSICURAZIONE","header":false,"righe":[["ASSICURAZIONE fino a 85 €","€ 0,41"],["ASSICURAZIONE fino a 1000 €","€ 10,29"]]},{"titolo":"UPS Italia — GIACENZE","header":false,"righe":[["Riconsegna al nuovo destinatario","€ 9,40"],["Reso al mittente","120%"]]}]},{"id":"mv-ups-europa-monocollo-seed","nome":"UPS Europa Monocollo","alias":["UPS Europa Monocollo"],"note":"Fattore peso/volume: 5000. Importi IVA esclusa (22% scorporato dai prezzi ivati di MoovExpress: importo ÷ 1,22). Codice MoovExpress CT-95FP9Y.","rev":2,"blocchi":[{"titolo":"UPS Europa Monocollo — PESI / ZONE","header":true,"righe":[["Peso (kg)","Mittente Zona Remota","UPS Estero 3","UPS Estero 4","UPS Estero 5","UPS Estero 51","UPS Estero 52","UPS Estero 704","UPS Estero Remota DAS","UPS Estero Remota EDAS","Fuel %"],["Fino a 2 kg","€ 1,63","€ 8,61","€ 8,61","€ 9,43","€ 9,84","€ 16,80","€ 11,89","€ 15,16","€ 16,39","0%"],["Fino a 5 kg","€ 1,63","€ 9,18","€ 9,18","€ 9,84","€ 10,25","€ 17,21","€ 12,30","€ 16,80","€ 17,87","0%"],["Fino a 7 kg","€ 1,63","€ 9,84","€ 9,84","€ 10,66","€ 11,48","€ 18,03","€ 13,11","€ 17,62","€ 19,26","0%"],["Fino a 10 kg","€ 1,63","€ 12,30","€ 12,30","€ 12,70","€ 13,11","€ 22,54","€ 13,93","€ 18,85","€ 20,49","0%"],["Fino a 15 kg","€ 1,63","€ 13,52","€ 13,52","€ 13,93","€ 15,16","€ 27,05","€ 36,89","€ 20,49","€ 22,95","0%"],["Fino a 20 kg","€ 1,63","€ 14,34","€ 14,34","€ 15,16","€ 16,64","€ 28,69","€ 39,34","€ 21,72","€ 24,59","0%"]]},{"titolo":"UPS Europa Monocollo — GIACENZE","header":false,"righe":[["Il destinatario ritira la merce in sede","100%"],["Reso al mittente","120%"],["Distruggere","100%"],["Consegna parziale e rendi","100%"],["Consegna parziale e distruggi","100%"],["Riconsegna al nuovo destinatario","€ 9,40"]]}]},{"id":"mv-ups-europa-multicollo-seed","nome":"UPS Europa Multicollo","alias":["UPS Europa Multicollo"],"note":"Fattore peso/volume: 5000. Importi IVA esclusa (22% scorporato dai prezzi ivati di MoovExpress: importo ÷ 1,22). Codice MoovExpress CT-E6ZG4D.","rev":2,"blocchi":[{"titolo":"UPS Europa Multicollo — PESI / ZONE","header":true,"righe":[["Peso (kg)","Europa A","Europa C","Europa D","Europa E","Francia Sud-Est","Germania Sud","Olanda","Fuel %"],["Fino a 5 kg","€ 7,00","€ 7,75","€ 8,15","€ 13,63","€ 6,84","€ 7,98","€ 9,34","0%"],["Fino a 10 kg","€ 11,35","€ 11,71","€ 12,11","€ 21,69","€ 11,03","€ 12,86","€ 15,13","0%"],["Fino a 15 kg","€ 12,50","€ 12,92","€ 14,17","€ 26,13","€ 12,02","€ 14,03","€ 16,66","0%"],["Fino a 20 kg","€ 12,98","€ 13,80","€ 15,36","€ 27,54","€ 12,07","€ 14,09","€ 17,30","0%"],["Fino a 30 kg","€ 13,57","€ 14,52","€ 16,77","€ 30,75","€ 12,80","€ 14,95","€ 18,10","0%"],["Fino a 40 kg","€ 14,28","€ 15,16","€ 18,07","€ 33,82","€ 13,19","€ 15,39","€ 19,03","0%"],["Fino a 50 kg","€ 16,07","€ 16,98","€ 19,60","€ 36,93","€ 15,00","€ 17,51","€ 21,44","0%"],["Fino a 60 kg","€ 19,15","€ 20,18","€ 23,22","€ 44,27","€ 16,82","€ 19,61","€ 25,55","0%"],["Fino a 70 kg","€ 19,52","€ 20,55","€ 23,22","€ 45,86","€ 16,82","€ 19,61","€ 26,02","0%"],["Fino a 100 kg","€ 22,13","€ 23,33","€ 30,15","€ 59,04","€ 18,60","€ 21,70","€ 29,52","0%"],["Fino a 120 kg","€ 26,56","€ 28,00","€ 36,13","€ 70,84","€ 22,29","€ 26,02","€ 35,39","0%"],["Fino a 140 kg","€ 30,96","€ 32,66","€ 42,15","€ 82,65","€ 26,01","€ 30,35","€ 41,27","0%"],["Fino a 160 kg","€ 35,37","€ 37,27","€ 48,16","€ 94,43","€ 29,72","€ 34,67","€ 47,16","0%"],["Fino a 180 kg","€ 39,79","€ 41,92","€ 54,16","€ 106,24","€ 33,43","€ 39,01","€ 53,06","0%"],["Fino a 200 kg","€ 44,19","€ 46,57","€ 60,18","€ 118,03","€ 37,13","€ 43,32","€ 58,93","0%"],["Oltre 200 kg, ogni 1 kg","€ 0,22","€ 0,24","€ 0,30","€ 0,59","€ 0,19","€ 0,22","€ 0,30","0%"]]},{"titolo":"UPS Europa Multicollo — GIACENZE","header":false,"righe":[["Distruggere","100%"],["Riconsegna al nuovo destinatario","€ 9,40"],["Consegna parziale e distruggi","100%"],["Il destinatario ritira la merce in sede","100%"],["Reso al mittente","120%"],["Consegna parziale e rendi","100%"]]},{"titolo":"UPS Europa Multicollo — EXTRA","header":false,"righe":[["Supplemento UPS Estero Remota DAS","0,1477 € al kg (minimo € 7,27)"],["Supplemento UPS Estero Remota EDAS","0,1809 € al kg (minimo € 8,86)"],["Supplemento Mittente Zona Remota","0,054 € al kg (minimo € 1,58)"],["Minimo a collo — Olanda","€ 7,28"],["Minimo a collo — Europa A","€ 7,28"],["Minimo a collo — Europa C","€ 7,77"],["Minimo a collo — Europa D","€ 8,02"],["Minimo a collo — Europa E","€ 7,17"],["Minimo a collo — Germania Sud","€ 7,28"],["Minimo a collo — Francia Sud-Est","€ 7,28"],["Minimo a collo","€ 7,17 per collo"]]}]},{"id":"mv-brt-pf-seed","nome":"BRT PF","alias":["BRT PF","Brt BRT PF"],"note":"Fattore peso/volume: 5000. Codice MoovExpress CT-QZYSKH.","rev":1,"blocchi":[{"titolo":"BRT PF — PESI / ZONE","header":true,"righe":[["Peso (kg)","ABRUZZO","BASILICATA","CALABRIA","CAMPANIA","EMILIA","FRIULI","Isole Minori","LAZIO","LIGURIA","Livigno/Campione","LOMBARDIA","MARCHE","MOLISE","PIEMONTE","PUGLIA","SARDEGNA","SICILIA","TOSCANA","TRENTINO","UMBRIA","VAL D'AOSTA","VENETO","Zone Disagiate","Fuel %"],["Fino a 100 kg","€ 14,40","€ 18,20","€ 18,90","€ 13,90","€ 16,00","€ 18,90","€ 32,00","€ 14,40","€ 19,20","€ 17,00","€ 14,40","€ 14,40","€ 16,50","€ 16,90","€ 17,20","€ 20,90","€ 21,60","€ 14,60","€ 18,20","€ 13,50","€ 20,70","€ 17,80","€ 22,00","6%"],["Oltre 100 kg, ogni 50 kg","€ 7,20","€ 9,10","€ 9,45","€ 6,95","€ 8,00","€ 9,45","€ 16,00","€ 7,20","€ 9,60","€ 8,50","€ 7,20","€ 7,20","€ 8,25","€ 8,45","€ 8,60","€ 10,45","€ 10,80","€ 7,30","€ 9,10","€ 6,75","€ 10,35","€ 8,90","€ 11,00","6%"]]},{"titolo":"BRT PF — ASSICURAZIONE","header":false,"righe":[["ASSICURAZIONE fino a 1000 €","€ 3,00"],["ASSICURAZIONE fino a 10000 €","€ 3,00 + 0,3% sulla differenza"]]},{"titolo":"BRT PF — CONTRASSEGNO","header":false,"righe":[["CONTRASSEGNO fino a 250 €","€ 2,50"],["CONTRASSEGNO fino a 10000 €","€ 2,50 + 1% sulla differenza"]]},{"titolo":"BRT PF — GIACENZE","header":false,"righe":[["Riconsegna","€ 5,00"],["Riconsegna al nuovo destinatario","€ 5,00 + 100%"],["Reso al mittente","€ 5,00 + 100%"],["Distruggere","€ 5,00"],["Il destinatario ritira la merce in sede","€ 5,00"],["Consegna parziale e rendi","€ 5,00"],["Consegna parziale e distruggi","€ 5,00"],["Apertura dossier giacenza","€ 5,00"]]}]},{"id":"mv-interno-solo-peso-seed","nome":"INTERNO SOLO PESO","alias":["INTERNO SOLO PESO","Interno INTERNO SOLO PESO"],"note":"Fattore peso/volume: 5000. Codice MoovExpress CT-MUKQ5R.","rev":1,"blocchi":[{"titolo":"INTERNO SOLO PESO — PESI / ZONE","header":true,"righe":[["Peso (kg)","ITALIA","Fuel %"],["Fino a 3 kg","€ 3,70","0%"],["Fino a 5 kg","€ 4,20","0%"],["Fino a 10 kg","€ 5,70","0%"],["Fino a 15 kg","€ 7,60","0%"],["Fino a 20 kg","€ 8,50","0%"]]},{"titolo":"INTERNO SOLO PESO — ASSICURAZIONE","header":false,"righe":[["ASSICURAZIONE fino a 500 €","€ 4,00"]]},{"titolo":"INTERNO SOLO PESO — CONTRASSEGNO","header":false,"righe":[["CONTRASSEGNO fino a 100 €","€ 2,00"],["CONTRASSEGNO fino a 10000 €","€ 2,00 + 1,7% sulla differenza"]]},{"titolo":"INTERNO SOLO PESO — GIACENZE","header":false,"righe":[["Riconsegna al nuovo destinatario","100%"],["Reso al mittente","100%"]]}]},{"id":"mv-interno-express-seed","nome":"INTERNO EXPRESS","alias":["INTERNO EXPRESS","Interno INTERNO EXPRESS"],"note":"Fattore peso/volume: 5000. Codice MoovExpress CT-X8USGC.","rev":1,"blocchi":[{"titolo":"INTERNO EXPRESS — PESI / ZONE","header":true,"righe":[["Peso (kg)","NAPOLI","PROV CE","PROVINCIA","Fuel %"],["Fino a 3 kg","€ 2,80","€ 3,00","€ 2,80","2%"],["Fino a 5 kg","€ 3,00","€ 3,20","€ 3,00","2%"],["Fino a 10 kg","€ 4,00","€ 4,20","€ 4,00","2%"],["Fino a 20 kg","€ 5,00","€ 5,20","€ 5,00","2%"],["Fino a 30 kg","€ 6,50","€ 6,70","€ 6,50","2%"],["Fino a 50 kg","€ 9,00","€ 9,20","€ 9,00","2%"]]},{"titolo":"INTERNO EXPRESS — CONTRASSEGNO","header":false,"righe":[["CONTRASSEGNO fino a 300 €","€ 0,80"],["CONTRASSEGNO fino a 5000 €","€ 1,00"]]},{"titolo":"INTERNO EXPRESS — GIACENZE","header":false,"righe":[["Riconsegna","€ 1,00"],["Riconsegna al nuovo destinatario","€ 1,00"],["Reso al mittente","100%"]]}]},{"id":"mv-q-gls-ce-light-seed","nome":"Q GLS CE LIGHT","alias":["Q GLS CE LIGHT","Gls Q GLS CE LIGHT"],"note":"Fattore peso/volume: 3333. Fuel impostato al 3,5%. Codice MoovExpress CT-EYNYQJ.","rev":1,"blocchi":[{"titolo":"Q GLS CE LIGHT — PESI / ZONE","header":true,"righe":[["Peso (kg)","Isole Minori","Italia","Livigno/Campione","Sardegna","Sicilia","Fuel %"],["Fino a 5 kg","€ 8,00","€ 3,50","€ 200,00","€ 3,50","€ 3,50","3,5%"],["Fino a 10 kg","€ 10,50","€ 6,00","€ 200,00","€ 6,94","€ 6,00","3,5%"],["Fino a 20 kg","€ 11,90","€ 7,35","€ 200,00","€ 8,11","€ 7,35","3,5%"],["Fino a 30 kg","€ 12,90","€ 8,40","€ 200,00","€ 9,36","€ 8,40","3,5%"],["Fino a 50 kg","€ 15,53","€ 11,03","€ 200,00","€ 13,22","€ 11,03","3,5%"],["Fino a 70 kg","€ 19,73","€ 15,23","€ 200,00","€ 17,42","€ 15,23","3,5%"],["Fino a 100 kg","€ 26,00","€ 21,50","€ 200,00","€ 23,10","€ 21,50","3,5%"],["Oltre 100 kg, ogni 100 kg","€ 26,00","€ 21,50","€ 200,00","€ 23,10","€ 21,50","3,5%"]]},{"titolo":"Q GLS CE LIGHT — ASSICURAZIONE","header":false,"righe":[["ASSICURAZIONE fino a 1500 €","€ 2,50"]]},{"titolo":"Q GLS CE LIGHT — CONTRASSEGNO","header":false,"righe":[["CONTRASSEGNO fino a 150 €","€ 1,00"],["CONTRASSEGNO fino a 10000 €","€ 1,00 + 1% sulla differenza"]]},{"titolo":"Q GLS CE LIGHT — GIACENZE","header":false,"righe":[["Riconsegna","€ 3,00"],["Riconsegna al nuovo destinatario","€ 15,00"],["Reso al mittente","100%"],["Consegna parziale e rendi","€ 3,00"],["Consegna parziale e distruggi","€ 3,00"]]}]},{"id":"mv-q-gls-ce-standard-seed","nome":"Q GLS CE STANDARD","alias":["Q GLS CE STANDARD","Gls Q GLS CE STANDARD"],"note":"Fattore peso/volume: 5000. Fuel impostato al 3,5%. Codice MoovExpress CT-CGAFV3.","rev":1,"blocchi":[{"titolo":"Q GLS CE STANDARD — PESI / ZONE","header":true,"righe":[["Peso (kg)","EU1","EU2","EU3","EU4","Isole Minori","Italia","Sardegna","Sicilia","Fuel %"],["Fino a 3 kg","€ 6,50","€ 8,00","€ 11,00","€ 15,00","—","—","—","—","3,5%"],["Fino a 5 kg","€ 7,00","€ 10,00","€ 12,00","€ 16,00","—","—","—","—","3,5%"],["Fino a 10 kg","€ 9,20","€ 13,00","€ 15,50","€ 17,50","€ 10,50","€ 6,00","€ 6,94","€ 6,00","3,5%"],["Fino a 20 kg","€ 14,00","€ 18,50","€ 23,00","€ 26,00","€ 11,90","€ 7,35","€ 8,11","€ 7,35","3,5%"],["Fino a 30 kg","€ 18,50","€ 23,50","€ 30,00","€ 34,50","€ 12,90","€ 8,40","€ 9,36","€ 8,40","3,5%"],["Fino a 50 kg","—","—","—","—","€ 15,53","€ 11,03","€ 13,22","€ 11,03","3,5%"],["Fino a 70 kg","—","—","—","—","€ 19,73","€ 15,23","€ 17,42","€ 15,23","3,5%"],["Fino a 100 kg","—","—","—","—","€ 26,00","€ 21,50","€ 23,10","€ 21,50","3,5%"],["Oltre 100 kg, ogni 100 kg","—","—","—","—","€ 26,00","€ 21,50","€ 23,10","€ 21,50","3,5%"]]},{"titolo":"Q GLS CE STANDARD — ASSICURAZIONE","header":false,"righe":[["ASSICURAZIONE fino a 1500 €","€ 2,50"]]},{"titolo":"Q GLS CE STANDARD — CONTRASSEGNO","header":false,"righe":[["CONTRASSEGNO fino a 150 €","€ 1,00"],["CONTRASSEGNO fino a 10000 €","€ 1,00 + 1% sulla differenza"]]},{"titolo":"Q GLS CE STANDARD — GIACENZE","header":false,"righe":[["Riconsegna","€ 3,00"],["Riconsegna al nuovo destinatario","€ 15,00"],["Reso al mittente","100%"],["Consegna parziale e rendi","€ 3,00"],["Consegna parziale e distruggi","€ 3,00"]]}]},{"id":"mv-poste-pdb-internazionale-seed","nome":"Poste PDB Internazionale","alias":["Poste PDB Internazionale"],"note":"Fattore peso/volume: 5000. Importi IVA esclusa (22% scorporato dai prezzi ivati di MoovExpress: importo ÷ 1,22). Codice MoovExpress CT-546QWB.","rev":2,"blocchi":[{"titolo":"Poste PDB Internazionale — PESI / ZONE","header":true,"righe":[["Peso (kg)","Europa 1","Europa 2","Europa 3","Europa 4","Extra-Ue 10","Extra-Ue 5","Extra-Ue 6","Extra-Ue 7","Extra-Ue 8","Extra-Ue 9","Fuel %"],["Fino a 1 kg","€ 5,02","€ 7,20","€ 11,43","€ 14,30","€ 13,84","€ 33,07","€ 24,64","€ 28,31","€ 39,72","€ 31,50","0%"],["Fino a 2 kg","€ 5,76","€ 8,38","€ 12,39","€ 15,84","€ 16,49","€ 35,45","€ 25,52","€ 29,34","€ 44,47","€ 38,07","0%"],["Fino a 3 kg","€ 6,07","€ 8,48","€ 13,41","€ 17,39","€ 17,40","€ 38,25","€ 30,85","€ 35,48","€ 48,20","€ 41,06","0%"],["Fino a 4 kg","€ 7,00","€ 10,39","€ 14,25","€ 21,20","€ 18,56","€ 40,84","€ 33,98","€ 39,08","€ 50,14","€ 49,40","0%"],["Fino a 5 kg","€ 7,20","€ 10,60","€ 15,78","€ 21,49","€ 19,48","€ 45,39","€ 36,75","€ 42,26","€ 54,94","€ 52,49","0%"],["Fino a 6 kg","€ 9,78","€ 14,44","€ 19,14","€ 24,80","€ 19,82","€ 50,18","€ 40,60","€ 46,69","€ 59,55","€ 60,72","0%"],["Fino a 7 kg","€ 10,30","€ 14,65","€ 20,01","€ 26,66","€ 20,52","€ 53,89","€ 43,74","€ 50,30","€ 65,43","€ 64,84","0%"],["Fino a 8 kg","€ 11,61","€ 14,95","€ 20,89","€ 28,71","€ 21,67","€ 57,61","€ 46,93","€ 53,97","€ 71,32","€ 67,92","0%"],["Fino a 9 kg","€ 11,98","€ 15,55","€ 21,82","€ 29,74","€ 22,48","€ 61,25","€ 50,05","€ 57,57","€ 77,27","€ 74,10","0%"],["Fino a 10 kg","€ 12,93","€ 16,57","€ 23,52","€ 31,90","€ 23,11","€ 67,00","€ 53,19","€ 61,16","€ 83,16","€ 91,47","0%"],["Fino a 11 kg","€ 13,72","€ 19,57","€ 26,08","€ 34,16","€ 24,89","€ 72,60","€ 57,93","€ 66,61","€ 89,04","€ 97,94","0%"],["Fino a 12 kg","€ 14,61","€ 20,57","€ 27,05","€ 34,89","€ 25,58","€ 76,48","€ 61,16","€ 70,32","€ 94,93","€ 104,43","0%"],["Fino a 13 kg","€ 15,62","€ 21,57","€ 28,02","€ 35,51","€ 26,22","€ 80,35","€ 64,43","€ 74,09","€ 100,88","€ 110,96","0%"],["Fino a 14 kg","€ 16,57","€ 22,58","€ 28,99","€ 36,43","€ 26,92","€ 84,28","€ 67,64","€ 77,80","€ 106,75","€ 117,43","0%"],["Fino a 15 kg","€ 17,92","€ 23,57","€ 30,02","€ 37,05","€ 27,60","€ 88,16","€ 70,87","€ 81,50","€ 112,65","€ 123,91","0%"],["Fino a 16 kg","€ 18,31","€ 26,39","€ 30,99","€ 37,25","€ 28,24","€ 94,57","€ 75,48","€ 86,80","€ 117,52","€ 129,27","0%"],["Fino a 17 kg","€ 19,34","€ 27,10","€ 31,96","€ 38,19","€ 28,93","€ 98,57","€ 78,75","€ 90,56","€ 123,41","€ 135,74","0%"],["Fino a 18 kg","€ 19,96","€ 27,50","€ 32,70","€ 39,11","€ 29,39","€ 103,50","€ 81,34","€ 93,54","€ 130,37","€ 143,42","0%"],["Fino a 19 kg","€ 20,44","€ 27,90","€ 32,70","€ 40,02","€ 30,25","€ 107,50","€ 84,61","€ 97,30","€ 137,45","€ 151,20","0%"],["Fino a 20 kg","€ 20,91","€ 28,10","€ 32,70","€ 40,97","€ 31,24","€ 112,55","€ 88,64","€ 101,93","€ 143,40","€ 157,75","0%"],["Fino a 21 kg","€ 21,23","€ 30,11","€ 35,90","€ 41,89","€ 33,89","€ 117,61","€ 92,76","€ 106,67","€ 149,39","€ 164,34","0%"],["Fino a 22 kg","€ 21,94","€ 31,11","€ 36,87","€ 42,82","€ 35,16","€ 121,70","€ 96,02","€ 110,53","€ 155,34","€ 170,87","0%"],["Fino a 23 kg","€ 22,89","€ 31,60","€ 37,84","€ 43,74","€ 36,89","€ 125,82","€ 99,43","€ 114,35","€ 161,28","€ 177,40","0%"],["Fino a 24 kg","€ 24,31","€ 32,11","€ 38,81","€ 44,66","€ 37,80","€ 129,98","€ 102,74","€ 118,16","€ 167,23","€ 183,95","0%"],["Fino a 25 kg","€ 24,85","€ 32,61","€ 39,79","€ 45,59","€ 38,04","€ 134,07","€ 106,11","€ 122,02","€ 173,16","€ 190,49","0%"],["Fino a 26 kg","€ 26,20","€ 33,61","€ 40,80","€ 46,52","€ 38,26","€ 138,18","€ 109,41","€ 125,83","€ 179,17","€ 197,08","0%"],["Fino a 27 kg","€ 27,23","€ 34,67","€ 41,77","€ 47,45","€ 40,34","€ 142,29","€ 112,72","€ 129,64","€ 185,11","€ 203,62","0%"],["Fino a 28 kg","€ 28,02","€ 35,33","€ 41,96","€ 48,37","€ 41,03","€ 146,37","€ 116,10","€ 133,48","€ 191,06","€ 210,16","0%"],["Fino a 29 kg","€ 28,57","€ 35,98","€ 41,96","€ 49,30","€ 42,07","€ 150,48","€ 119,39","€ 137,31","€ 197,01","€ 216,70","0%"],["Fino a 30 kg","€ 29,20","€ 36,63","€ 41,96","€ 50,22","€ 43,23","€ 154,57","€ 122,70","€ 141,11","€ 202,93","€ 223,23","0%"]]},{"titolo":"Poste PDB Internazionale — GIACENZE","header":false,"righe":[["Reso al mittente","100%"],["Riconsegna","100%"],["Il destinatario ritira la merce in sede","100%"],["Apertura dossier giacenza","€ 1,64"],["Consegna parziale e rendi","100%"],["Distruggere","100%"],["Riconsegna al nuovo destinatario","100%"],["Consegna parziale e distruggi","100%"]]}]},{"id":"mv-gls-ni-w-seed","nome":"GLS NI W","alias":["GLS NI W"],"note":"Fattore peso/volume: 5000. Importi IVA esclusa (22% scorporato dai prezzi ivati di MoovExpress: importo ÷ 1,22). Codice MoovExpress CT-SCYDJA.","rev":2,"blocchi":[{"titolo":"GLS NI W — PESI / ZONE","header":true,"righe":[["Peso (kg)","Isole Minori","Italia","Napoli","Sardegna","Sicilia","Fuel %"],["Fino a 7 kg","€ 10,41","€ 4,67","€ 4,67","€ 5,98","€ 4,67","3,5%"],["Fino a 10 kg","€ 11,07","€ 5,25","€ 5,25","€ 6,89","€ 5,25","3,5%"],["Fino a 13 kg","€ 11,89","€ 6,15","€ 6,15","€ 7,79","€ 6,15","3,5%"],["Fino a 20 kg","€ 12,70","€ 6,97","€ 6,97","€ 9,26","€ 6,97","3,5%"],["Fino a 25 kg","€ 13,11","€ 7,62","€ 7,62","€ 9,84","€ 7,62","3,5%"],["Fino a 35 kg","€ 15,16","€ 9,84","€ 9,84","€ 12,30","€ 9,84","3,5%"],["Fino a 50 kg","€ 17,70","€ 12,30","€ 12,30","€ 16,80","€ 12,30","3,5%"]]},{"titolo":"GLS NI W — ASSICURAZIONE","header":false,"righe":[["ASSICURAZIONE fino a 2000 €","1,1% sul totale"]]},{"titolo":"GLS NI W — CONTRASSEGNO","header":false,"righe":[["CONTRASSEGNO fino a 2000 €","1,3% sul totale"],["CONTRASSEGNO fino a 200 €","€ 1,23"]]},{"titolo":"GLS NI W — GIACENZE","header":false,"righe":[["Riconsegna","100%"],["Consegna parziale e rendi","100%"],["Consegna parziale e distruggi","100%"],["Distruggere","100%"],["Il destinatario ritira la merce in sede","100%"],["Riconsegna al nuovo destinatario","150%"],["Reso al mittente","100%"],["Apertura dossier giacenza","€ 0,41"]]},{"titolo":"GLS NI W — SERVIZI ACCESSORI","header":false,"righe":[["Exchange","€ 1,23"]]}]},{"id":"mv-gls-ni-w-light-seed","nome":"GLS NI W LIGHT","alias":["GLS NI W LIGHT"],"note":"Fattore peso/volume: 3333. Importi IVA esclusa (22% scorporato dai prezzi ivati di MoovExpress: importo ÷ 1,22). Codice MoovExpress CT-ZN7AAG.","rev":2,"blocchi":[{"titolo":"GLS NI W LIGHT — PESI / ZONE","header":true,"righe":[["Peso (kg)","Isole Minori","Italia","Napoli","Sardegna","Sicilia","Fuel %"],["Fino a 5 kg","€ 9,02","€ 3,20","€ 3,20","€ 3,20","€ 3,20","3,5%"],["Fino a 7 kg","€ 10,41","€ 4,67","€ 4,67","€ 5,98","€ 4,67","3,5%"],["Fino a 10 kg","€ 11,07","€ 5,25","€ 5,25","€ 6,89","€ 5,25","3,5%"],["Fino a 13 kg","€ 11,89","€ 6,15","€ 6,15","€ 7,79","€ 6,15","3,5%"],["Fino a 20 kg","€ 12,70","€ 6,97","€ 6,97","€ 9,26","€ 6,97","3,5%"],["Fino a 25 kg","€ 13,11","€ 7,62","€ 7,62","€ 9,84","€ 7,62","3,5%"],["Fino a 35 kg","€ 15,16","€ 9,84","€ 9,84","€ 12,30","€ 9,84","3,5%"],["Fino a 50 kg","€ 17,70","€ 12,30","€ 12,30","€ 16,80","€ 12,30","3,5%"]]},{"titolo":"GLS NI W LIGHT — ASSICURAZIONE","header":false,"righe":[["ASSICURAZIONE fino a 2000 €","1,1% sul totale"]]},{"titolo":"GLS NI W LIGHT — CONTRASSEGNO","header":false,"righe":[["CONTRASSEGNO fino a 200 €","€ 1,23"],["CONTRASSEGNO fino a 2000 €","1,3% sul totale"]]},{"titolo":"GLS NI W LIGHT — GIACENZE","header":false,"righe":[["Riconsegna al nuovo destinatario","150%"],["Consegna parziale e rendi","100%"],["Il destinatario ritira la merce in sede","100%"],["Riconsegna","100%"],["Distruggere","100%"],["Reso al mittente","100%"],["Consegna parziale e distruggi","100%"],["Apertura dossier giacenza","€ 0,41"]]},{"titolo":"GLS NI W LIGHT — SERVIZI ACCESSORI","header":false,"righe":[["Exchange","€ 1,23"]]}]},{"id":"mv-gls-ni-w-europa-seed","nome":"GLS NI W Europa","alias":["GLS NI W Europa"],"note":"Fattore peso/volume: 6000. Importi IVA esclusa (22% scorporato dai prezzi ivati di MoovExpress: importo ÷ 1,22). Codice MoovExpress CT-ZDGM7E.","rev":2,"blocchi":[{"titolo":"GLS NI W Europa — PESI / ZONE","header":true,"righe":[["Peso (kg)","Europa 1","Europa 2","Europa 3","Fuel %"],["Fino a 3 kg","€ 5,23","€ 7,35","€ 13,01","0%"],["Fino a 5 kg","€ 5,93","€ 8,30","€ 14,43","0%"],["Fino a 10 kg","€ 7,35","€ 9,94","€ 16,78","0%"],["Fino a 15 kg","€ 9,29","€ 12,34","€ 20,12","0%"],["Fino a 20 kg","€ 10,23","€ 13,52","€ 22,01","0%"],["Fino a 30 kg","€ 14,00","€ 18,24","€ 28,61","0%"],["Fino a 40 kg","€ 17,81","€ 23,00","€ 36,20","0%"]]},{"titolo":"GLS NI W Europa — GIACENZE","header":false,"righe":[["Riconsegna","100%"],["Reso al mittente","120%"]]}]}];
+const SEED_CKINT = {"id":"q-gls-ck-internazionale-seed","nome":"Q GLS CK INTERNAZIONALE","alias":[],"note":"Prezzi come da listino fornito. Le voci con asterisco (*) sono riportate come nel listino originale.","blocchi":[{"titolo":"Q GLS CK INTERNAZIONALE — ZONE 1-4","header":true,"righe":[["Fascia di peso","Zona 1","Zona 2","Zona 3","Zona 4"],["0-3 kg","€ 6,50","€ 8,80","€ 11,00","€ 15,00"],["3-5 kg","€ 7,00","€ 10,00","€ 12,00","€ 16,00"],["5-10 kg","€ 9,20","€ 13,00","€ 15,50","€ 17,50"],["10-15 kg","€ 11,50","€ 16,00","€ 19,50","€ 21,50"],["15-20 kg","€ 14,00","€ 18,50","€ 23,00","€ 26,00"],["20-25 kg","€ 16,00","€ 22,00","€ 26,50","€ 30,00"],["25-30 kg","€ 18,50","€ 23,50","€ 30,00","€ 34,50"],["30-40 kg","€ 23,00","€ 30,00","€ 37,00","€ 47,00"]]},{"titolo":"TEMPI DI RESA","header":false,"righe":[["ZONA 1","Austria 48h · Germania 48h"],["ZONA 2","Belgio 48h · Repubblica Ceca 72h · Francia 48/72h · Lussemburgo 48h · Olanda 48h · Polonia 72h"],["ZONA 3","Svizzera* 72h · Danimarca 72h · Spagna 48/72h · Ungheria 72h · Portogallo 72h · Slovacchia 72h"],["ZONA 4","Bulgaria 96h · Gran Bretagna* 72/96h · Grecia 96h · Estonia 96h · Croazia 72h · Lituania 96h · Lettonia 96h · Romania 72h · Serbia* 96h · Svezia 96h · Slovenia 72h"],["ISOLE E ALTRI PAESI","Cipro 96/120h · Finlandia 96/120h · Irlanda 96/120h · Malta 96/120h · Norvegia* 96/120h · Turchia* 96/120h · Corsica 96/120h"]]},{"titolo":"ISOLE E ALTRI PAESI","header":true,"righe":[["Fascia di peso","ANDORRA E GIBILTERRA*","AZZORRE E MADEIRA (PORTOGALLO)","BALEARI (SPAGNA)","CANARIE, CEUTA, MELILLA* (SPAGNA)","CIPRO","CORSICA (FRANCIA)","FINLANDIA","GRECIA ISOLE","IRLANDA DEL NORD","NORVEGIA*","SCOZIA, GALLES, ISOLE MINORI E CHANNEL ISLAND (UK)*","MALTA","TURCHIA*"],["Kg 0 - 3","€ 63,60","€ 63,60","€ 29,68","€ 53,00","€ 31,80","€ 63,60","€ 22,79","€ 40,28","€ 58,30","€ 31,80","€ 58,30","€ 20,14","€ 37,10"],["Kg 3 - 5","€ 68,90","€ 68,90","€ 34,98","€ 58,30","€ 37,10","€ 68,90","€ 24,91","€ 45,58","€ 63,60","€ 37,10","€ 63,60","€ 25,44","€ 42,40"],["Kg 5 - 10","€ 74,20","€ 74,20","€ 40,28","€ 63,60","€ 53,00","€ 74,20","€ 27,03","€ 50,88","€ 68,90","€ 53,00","€ 68,90","€ 30,74","€ 47,70"],["Kg 10 - 15","€ 79,50","€ 79,50","€ 45,58","€ 74,20","€ 74,20","€ 79,50","€ 29,68","€ 56,18","€ 74,20","€ 74,20","€ 74,20","€ 41,34","€ 53,00"],["Kg 15 - 20","€ 84,80","€ 84,80","€ 50,88","€ 84,80","€ 84,80","€ 84,80","€ 32,86","€ 61,48","€ 79,50","€ 84,80","€ 79,50","€ 51,94","€ 63,60"],["Kg 20 - 30","€ 106,00","€ 106,00","€ 61,48","€ 106,00","€ 116,60","€ 116,60","€ 34,98","€ 79,50","€ 84,80","€ 116,60","€ 84,80","€ 72,08","€ 74,20"],["Kg 30 - 40","€ 127,20","€ 127,20","€ 72,08","€ 127,20","€ 159,00","€ 159,00","€ 39,22","€ 90,10","€ 90,10","€ 159,00","€ 90,10","€ 84,80","€ 84,80"]]}]};
+function defaultCKINT(){ return SEED_CKINT; }
+const SEED_DPDQ = {"id":"dpd-quick-seed","nome":"DPD PF","alias":["DPD PF","Brt DPD PF"],"note":"","rev":2,"blocchi":[{"titolo":"DPD PF — PESI / ZONE","header":true,"righe":[["Peso","Zona 1","Zona 2","Zona 3","Zona 4"],["1 kg","€ 8,45","€ 9,20","€ 9,95","€ 13,00"],["3 kg","€ 9,65","€ 10,90","€ 12,45","€ 16,25"],["10 kg","€ 11,95","€ 14,00","€ 16,15","€ 21,40"],["20 kg","€ 15,85","€ 18,75","€ 20,45","€ 26,75"],["30 kg","€ 22,05","€ 27,30","€ 31,15","€ 41,40"]]},{"titolo":"ZONE E PAESI","header":false,"righe":[["ZONA 1","Ungheria, Slovenia, Croazia, Svizzera, Austria, Germania, Francia, Olanda"],["ZONA 2","Polonia, Ceca, Bulgaria, Belgio, Lussemburgo, Spagna"],["ZONA 3","Slovacchia, Romania, Grecia, Portogallo, Danimarca"],["ZONA 4","Estonia, Lettonia, Lituania, Inghilterra, Eire, Norvegia, Finlandia, Svezia"]]},{"titolo":"SUPPLEMENTI","header":false,"righe":[["FUEL","7%"],["RESO","100%"],["GIACENZA","10,00 €"],["RICONSEGNA","100%"]]}]};
+const CT_ALIAS_V2={
+ 'GLS CK-V':['Gls GLS-V CK LIGHT','Gls GLS-V CK STANDARD'],
+ 'Q GLS CE STANDARD':['Q GLS CE STANDARD','Gls Q GLS CE STANDARD','Gls Q GLS CK STANDARD','Q GLS CK STANDARD'],
+ 'Q GLS CE LIGHT':['Q GLS CE LIGHT','Gls Q GLS CE LIGHT','Gls Q GLS CK LIGHT','Q GLS CK LIGHT'],
+ 'INTERNO EXPRESS':['INTERNO EXPRESS','Interno INTERNO EXPRESS','Interno QUICK EXPRESS']
+};
+// una tantum: corregge le associazioni nome-cliente ↔ contratto concordate con l'utente
+function applyAliasV2(){
+  if(localStorage.getItem('crm_ct_alias_v2')) return false;
+  let ch=false;
+  contrattiDisp.forEach(c=>{
+    if(CT_ALIAS_V2[c.nome]){ c.alias=CT_ALIAS_V2[c.nome].slice(); c.aliasUser=true; ch=true; }
+  });
+  try{ localStorage.setItem('crm_ct_alias_v2','1'); }catch(e){}
+  return ch;
+}
+// contratti predefiniti aggiunti una sola volta (anche se già esistono altri contratti)
+function ensureSeedContracts(){
+  if(!currentUser || currentUser.ruolo!=='Amministratore') return;
+  let seen=[]; try{ seen=JSON.parse(localStorage.getItem('crm_ct_seeded')||'[]'); }catch(e){}
+  let changed=false;
+  [defaultSDA(),defaultPDBV()].concat(SEED_MOOVE_CONTRACTS).concat([defaultCKINT(),SEED_DPDQ]).forEach(sc=>{
+    const ix=contrattiDisp.findIndex(x=>x.id===sc.id);
+    if(ix>=0){
+      const e=contrattiDisp[ix];
+      // aggiorna i contratti predefiniti non modificati a mano quando esce una revisione più recente
+      if(!e.edited && (e.rev||1)<(sc.rev||1)){ contrattiDisp[ix]=e.aliasUser?Object.assign({},sc,{alias:e.alias,aliasUser:true}):sc; changed=true; }
+      if(!seen.includes(sc.id)) seen.push(sc.id);
+      return;
+    }
+    if(seen.includes(sc.id)) return;
+    seen.push(sc.id);
+    contrattiDisp.push(sc); changed=true;
+  });
+  try{ localStorage.setItem('crm_ct_seeded',JSON.stringify(seen)); }catch(e){}
+  if(applyAliasV2()) changed=true;
+  if(changed){ save(); if(document.getElementById('section-contratti')?.classList.contains('active')) renderContratti(); }
+}
+function loadContratti(){
+  try{
+    const raw=localStorage.getItem('crm_contratti_disp');
+    if(raw===null){ contrattiDisp=[defaultCKV()]; window._ctSeeded=true; try{ localStorage.setItem('crm_contratti_disp',JSON.stringify(contrattiDisp)); }catch(e){} }
+    else contrattiDisp=JSON.parse(raw)||[];
+  }catch(e){ contrattiDisp=[]; }
+}
+function saveContratti(){ save(); }
+function ctCanEdit(){ return currentUser && (currentUser.ruolo==='Amministratore'||currentUser.ruolo==='Responsabile'); }
+function ctClientCount(ct){
+  const al=(ct.alias||[]).map(x=>x.toLowerCase());
+  if(!al.length) return null;
+  const has=c=>(c.contratti||[]).some(n=>al.includes(String(n).toLowerCase()));
+  const l=clients.filter(has);
+  return { tot:l.length, att:l.filter(c=>c.attivo==='SI').length };
+}
+function ctTableHTML(b){
+  const rows=(b.righe||[]); if(!rows.length) return '';
+  const n=Math.max(...rows.map(r=>r.length));
+  const pad=r=>{ const x=r.slice(); while(x.length<n) x.push(''); return x; };
+  let h='<table class="ck-table'+(b.header?'':' ck-sup')+'">';
+  let body=rows;
+  if(b.header){ h+='<thead><tr>'+pad(rows[0]).map(c=>`<th>${esc(c)}</th>`).join('')+'</tr></thead>'; body=rows.slice(1); }
+  h+='<tbody>'+body.map(r=>'<tr>'+pad(r).map(c=>`<td>${esc(c)}</td>`).join('')+'</tr>').join('')+'</tbody></table>';
+  return h;
+}
+let _ctOpen=null;
+function ctIsOpen(id){ if(_ctOpen===null) return contrattiDisp.length<=4; return _ctOpen.has(id); }
+function ctToggle(id){ if(_ctOpen===null) _ctOpen=new Set(contrattiDisp.length<=4?contrattiDisp.map(c=>c.id):[]); _ctOpen.has(id)?_ctOpen.delete(id):_ctOpen.add(id); renderContratti(); }
+function ctToggleAll(on){ _ctOpen=new Set(on?contrattiDisp.map(c=>c.id):[]); renderContratti(); }
+function renderContratti(){
+  const el=document.getElementById('contratti-list'); if(!el) return;
+  const edit=ctCanEdit();
+  if(!contrattiDisp.length){ el.innerHTML='<div class="empty-state"><div class="icon">📋</div><p>Nessun contratto inserito</p></div>'; return; }
+  const q=(document.getElementById('ct-search')?.value||'').toLowerCase().trim();
+  const list=contrattiDisp.filter(ct=>!q||(ct.nome||'').toLowerCase().includes(q)||(ct.alias||[]).some(a=>a.toLowerCase().includes(q)));
+  if(!list.length){ el.innerHTML='<div class="empty-state"><div class="icon">📋</div><p>Nessun contratto trovato</p></div>'; return; }
+  const _wc=clients.filter(c=>(c.contratti||[]).length).length;
+  const _warn=(clients.length&&_wc===0)||!clients.length?`<div style="background:rgba(245,158,11,.12);border:1px solid var(--yellow);border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:13px;">⚠️ In questo CRM i clienti caricati sono <b>${clients.length}</b> e quelli con contratti associati sono <b>${_wc}</b>: per questo i conteggi sono 0. Probabilmente non è stata ancora caricata la lista del 15/12 (vai in Clienti → <b>↻ Carica lista 15/12</b>, da Amministratore).</div>`:`<div style="font-size:12px;color:var(--text3);margin-bottom:8px;">Clienti caricati: ${clients.length} · con contratti: ${_wc}</div>`;
+  el.innerHTML=_warn+list.map(ct=>{
+    const cc=ctClientCount(ct); const open=ctIsOpen(ct.id);
+    return `<div class="ck-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+        <div>
+          <div style="font-size:18px;font-weight:800;cursor:pointer;" onclick="ctToggle('${escA(ct.id)}')">${open?'▾':'▸'} ${esc(ct.nome)}</div>
+          ${cc?`<div style="font-size:12.5px;color:var(--text2);margin-top:3px;">👥 <b>${cc.tot}</b> clienti con questo contratto (<span style="color:var(--green);">${cc.att} attivi</span>)</div>`:'<div style="font-size:12px;color:var(--text3);margin-top:3px;">Nessun nome collegato ai clienti — usa “Associa ai clienti”</div>'}
+          ${(ct.alias&&ct.alias.length)?`<div style="font-size:11.5px;color:var(--text3);margin-top:3px;">🔗 ${esc(ct.alias.join(' · '))}</div>`:''}
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          ${(ct.alias&&ct.alias.length)?`<button class="btn btn-secondary btn-sm" onclick="listaDaContratto('${escA(ct.id)}')">📧 Crea lista mail</button>`:''}
+          ${edit?`<button class="btn btn-secondary btn-sm" onclick="openEditContratto('${escA(ct.id)}')">✏️ Modifica</button><button class="btn btn-secondary btn-sm" onclick="deleteContratto('${escA(ct.id)}')">🗑 Elimina</button>`:''}
+        </div>
+      </div>
+      ${open?`<div class="ck-blocks">${(ct.blocchi||[]).map(b=>`<div class="ck-block"><div class="ck-block-title">${esc(b.titolo)}</div>${ctTableHTML(b)}</div>`).join('')}</div>`:''}
+      ${(open&&ct.note)?`<div style="margin-top:12px;font-size:12.5px;color:var(--text2);white-space:pre-wrap;">${esc(ct.note)}</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+// ── associazione contratti ↔ nomi nelle schede clienti ──
+const CT_PREFIX=new Set(['gls','brt','interno','fedex','ups','tnt','poste','postedeliverybusiness','dpd','sda','amazonshipping','inpost']);
+function ctTokens(n){
+  let t=String(n||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean);
+  if(t.length>1&&CT_PREFIX.has(t[0])) t=t.slice(1);
+  return t;
+}
+function ctScore(a,b){
+  const A=new Set(ctTokens(a)),B=new Set(ctTokens(b)); let i=0; A.forEach(x=>{ if(B.has(x)) i++; });
+  const u=A.size+B.size-i; return u?i/u:0;
+}
+function ctSuggest(name){
+  let best=null,bs=0,tie=false;
+  contrattiDisp.forEach(c=>{ const s=ctScore(name,c.nome); if(s>bs){ bs=s; best=c; tie=false; } else if(s===bs&&s>0) tie=true; });
+  return (best&&bs>=0.75&&!tie)?best.id:'';
+}
+let _assocRows=[];
+function openCtAssoc(){
+  if(!ctCanEdit()){ showNotif(null,'ℹ️','Solo Amministratori e Responsabili possono modificare i contratti'); return; }
+  const cnt={}; clients.concat(contacts).forEach(c=>(c.contratti||[]).forEach(n=>{ if(n) cnt[n]=(cnt[n]||0)+1; }));
+  _assocRows=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||a.localeCompare(b,'it')).map(n=>{
+    const cur=contrattiDisp.find(c=>(c.alias||[]).some(a=>a.toLowerCase()===n.toLowerCase()));
+    const sug=cur?'':ctSuggest(n);
+    return {name:n,count:cnt[n],cur:cur?cur.id:'',sug,sel:cur?cur.id:sug};
+  });
+  document.getElementById('as-only-free').checked=false;
+  renderCtAssoc(); openModal('modal-ct-assoc');
+}
+function renderCtAssoc(){
+  const only=document.getElementById('as-only-free').checked;
+  const opts=sel=>'<option value="">— nessun contratto —</option>'+contrattiDisp.map(c=>`<option value="${escA(c.id)}" ${c.id===sel?'selected':''}>${esc(c.nome)}</option>`).join('');
+  const rows=_assocRows.map((r,i)=>({r,i})).filter(({r})=>!only||!r.sel);
+  const nAss=_assocRows.filter(r=>r.sel).length;
+  document.getElementById('ct-assoc-list').innerHTML=
+    `<div style="font-size:12px;color:var(--text3);margin-bottom:6px;">${nAss} di ${_assocRows.length} nomi associati</div>`+
+    (rows.length?`<table style="width:100%;border-collapse:collapse;font-size:13px;">`+rows.map(({r,i})=>`<tr style="border-bottom:1px solid var(--border);">
+      <td style="padding:7px 8px;"><b>${esc(r.name)}</b> <span style="color:var(--text3);">· ${r.count} clienti</span>${(!r.cur&&r.sug&&r.sel===r.sug)?` <span style="color:var(--yellow);" title="Suggerimento automatico, preselezionato">⚡ suggerito</span>`:''}</td>
+      <td style="padding:7px 8px;width:300px;"><select class="form-input" onchange="_assocRows[${i}].sel=this.value">${opts(r.sel)}</select></td></tr>`).join('')+`</table>`:'<div class="empty-state"><p>Nessun nome da mostrare</p></div>');
+}
+function saveCtAssoc(){
+  const all=new Set(_assocRows.map(r=>r.name.toLowerCase()));
+  contrattiDisp.forEach(c=>{
+    const keep=(c.alias||[]).filter(a=>!all.has(a.toLowerCase()));
+    const add=_assocRows.filter(r=>r.sel===c.id).map(r=>r.name);
+    const na=keep.concat(add);
+    if(JSON.stringify(na)!==JSON.stringify(c.alias||[])){ c.alias=na; c.aliasUser=true; }
+  });
+  saveContratti(); closeModal('modal-ct-assoc'); renderContratti();
+  showNotif(null,'🔗 Associazioni salvate','I contratti sono collegati ai nomi presenti nelle schede dei clienti.');
+}
+function listaDaContratto(id){
+  const ct=contrattiDisp.find(x=>x.id===id); if(!ct) return;
+  showSection('liste');
+  const al=(ct.alias||[]).map(x=>x.toLowerCase());
+  document.querySelectorAll('#ls-list input').forEach(i=>{ i.checked=al.includes(i.value.toLowerCase()); });
+  document.getElementById('ls-ctr-mode').value='any';
+  renderListe();
+}
+// ── editor ──
+let _ctBlocks=[];
+function ctParse(t){
+  return String(t||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean)
+    .map(l=>l.split(l.indexOf('\t')>=0?'\t':(l.indexOf('|')>=0?'|':';')).map(x=>x.trim()));
+}
+function ctText(righe){ return (righe||[]).map(r=>r.join(' | ')).join('\n'); }
+function ctRenderBlocksEditor(){
+  document.getElementById('ct-blocks').innerHTML=_ctBlocks.map((b,i)=>`<div class="ck-edit-block">
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
+      <input class="form-input" value="${escA(b.titolo)}" placeholder="Titolo tabella" oninput="_ctBlocks[${i}].titolo=this.value">
+      <button class="btn btn-secondary btn-sm" onclick="ctRemoveBlock(${i})" title="Rimuovi tabella">🗑</button>
+    </div>
+    <label style="display:flex;gap:6px;align-items:center;font-size:12.5px;margin-bottom:6px;cursor:pointer;"><input type="checkbox" ${b.header?'checked':''} onchange="_ctBlocks[${i}].header=this.checked"> La prima riga è l’intestazione</label>
+    <textarea class="form-input" rows="${Math.min(12,Math.max(4,(b.text||'').split('\n').length+1))}" style="font-family:monospace;font-size:12px;" oninput="_ctBlocks[${i}].text=this.value">${esc(b.text||'')}</textarea>
+  </div>`).join('');
+}
+function ctAddBlock(header){ _ctBlocks.push({titolo:header?'Nuova tabella':'SUPPLEMENTI',header:!!header,text:header?'Peso (kg) | Italia | Sardegna | Isole Minori | Fuel %\n':''}); ctRenderBlocksEditor(); }
+function ctRemoveBlock(i){ _ctBlocks.splice(i,1); ctRenderBlocksEditor(); }
+function openNewContratto(){
+  if(!ctCanEdit()){ showNotif(null,'ℹ️','Solo Amministratori e Responsabili possono modificare i contratti'); return; }
+  document.getElementById('ct-edit-title').textContent='Nuovo Contratto';
+  document.getElementById('ct-id').value=''; document.getElementById('ct-nome').value=''; document.getElementById('ct-alias').value=''; document.getElementById('ct-note').value='';
+  _ctBlocks=[{titolo:'Nuova tabella',header:true,text:'Peso (kg) | Italia | Sardegna | Isole Minori | Fuel %\n'}];
+  ctRenderBlocksEditor(); openModal('modal-contratto-edit');
+}
+function openEditContratto(id){
+  const ct=contrattiDisp.find(x=>x.id===id); if(!ct) return;
+  document.getElementById('ct-edit-title').textContent='Modifica Contratto';
+  document.getElementById('ct-id').value=ct.id; document.getElementById('ct-nome').value=ct.nome||'';
+  document.getElementById('ct-alias').value=(ct.alias||[]).join(', '); document.getElementById('ct-note').value=ct.note||'';
+  _ctBlocks=(ct.blocchi||[]).map(b=>({titolo:b.titolo,header:!!b.header,text:ctText(b.righe)}));
+  ctRenderBlocksEditor(); openModal('modal-contratto-edit');
+}
+function saveContrattoEdit(){
+  const nome=document.getElementById('ct-nome').value.trim();
+  if(!nome){ alert('Inserire il nome del contratto'); return; }
+  const id=document.getElementById('ct-id').value||genId();
+  const prevCt=contrattiDisp.find(x=>x.id===id)||{};
+  const ct={ id, nome, edited:true, rev:prevCt.rev,
+    alias:document.getElementById('ct-alias').value.split(',').map(x=>x.trim()).filter(Boolean),
+    note:document.getElementById('ct-note').value.trim(),
+    blocchi:_ctBlocks.map(b=>({titolo:(b.titolo||'').trim(),header:!!b.header,righe:ctParse(b.text)})).filter(b=>b.titolo||b.righe.length) };
+  const i=contrattiDisp.findIndex(x=>x.id===id);
+  if(i>=0) contrattiDisp[i]=ct; else contrattiDisp.push(ct);
+  saveContratti(); closeModal('modal-contratto-edit'); renderContratti();
+}
+function deleteContratto(id){
+  const ct=contrattiDisp.find(x=>x.id===id); if(!ct) return;
+  if(!confirm('Eliminare il contratto "'+ct.nome+'"?')) return;
+  contrattiDisp=contrattiDisp.filter(x=>x.id!==id); saveContratti(); renderContratti();
+}
+function exportContrattoXlsx(){
+  if(!contrattiDisp.length){ alert('Nessun contratto.'); return; }
+  const wb=XLSX.utils.book_new();
+  contrattiDisp.forEach(ct=>{
+    const aoa=[[ct.nome],[]];
+    (ct.blocchi||[]).forEach(b=>{ aoa.push([b.titolo]); (b.righe||[]).forEach(r=>aoa.push(r)); aoa.push([]); });
+    if(ct.note) aoa.push([ct.note]);
+    const ws=XLSX.utils.aoa_to_sheet(aoa); ws['!cols']=[{wch:34},{wch:14},{wch:14},{wch:14},{wch:10}];
+    XLSX.utils.book_append_sheet(wb,ws,(ct.nome||'Contratto').replace(/[\\\/\?\*\[\]:]/g,' ').slice(0,31));
+  });
+  XLSX.writeFile(wb,'contratti_'+new Date().toISOString().slice(0,10)+'.xlsx');
+}
 function openContrattoDetail(){}
 function closeContrattoDetail(){}
 function toggleEditCosti(){}
@@ -6140,6 +6545,7 @@ initFirebase(FB_CONFIG).then(ok=>{
       renderContacts();
       startRealtimeSync();
       checkClientiImport();
+      if(window._ctSeeded){ window._ctSeeded=false; cloudPush(); }
     });
   } else {
     setSyncStatus('error','Errore Firebase');
